@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run typecheck",
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 30,
+      "includeFiles": "data/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/publish-config", "destination": "/api/publish-config" },
+    { "source": "/upload-image", "destination": "/api/upload-image" },
+    { "source": "/images/uploads/:path*", "destination": "/api/images/uploads/:path*" }
+  ]
+}

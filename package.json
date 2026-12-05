@@ -1,0 +1,38 @@
+{
+  "name": "shape-arena-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "api"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=frontend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:api": "npm --workspace=api run dev",
+    "build": "npm --workspace=backend run build && npm --workspace=api run build && npm --workspace=frontend run build",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build:backend": "npm --workspace=backend run build",
+    "build:api": "npm --workspace=api run build",
+    "typecheck": "npm --workspace=backend run typecheck && npm --workspace=api run typecheck && npm --workspace=frontend run typecheck"
+  },
+  "dependencies": {
+    "framer-motion": "^12.12.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.8",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  }
+}

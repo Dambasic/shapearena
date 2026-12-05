@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*/dist/
+.vercel/
+*/.vercel/
+.env
+.env.*
+!.env.example
+backend/data/uploads/
+frontend/public/images/uploads/
+.DS_Store
