@@ -40,6 +40,20 @@ export function getSupabaseCredentials(): { url: string; serviceKey: string } | 
   return { url: url.replace(/\/+$/, ''), serviceKey };
 }
 
+export function buildSupabaseHeaders(
+  serviceKey: string,
+  extra: Record<string, string> = {}
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    ...extra,
+  };
+  if (!serviceKey.startsWith('sb_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 function getRedisCredentials(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
   const token = (
@@ -87,10 +101,7 @@ export async function loadPublishedConfig(): Promise<ConfigRecord> {
         `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}` +
         `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
       const response = await fetch(endpoint, {
-        headers: {
-          apikey: supabase.serviceKey,
-          Authorization: `Bearer ${supabase.serviceKey}`,
-        },
+        headers: buildSupabaseHeaders(supabase.serviceKey),
         cache: 'no-store',
       });
       if (response.ok) {
@@ -153,12 +164,10 @@ export async function savePublishedConfig(config: ConfigRecord): Promise<SaveCon
     const endpoint = `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=id`;
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        apikey: supabase.serviceKey,
-        Authorization: `Bearer ${supabase.serviceKey}`,
+      headers: buildSupabaseHeaders(supabase.serviceKey, {
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
+      }),
       body: JSON.stringify({
         id: SUPABASE_ROW_ID,
         config,

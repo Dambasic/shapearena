@@ -148,6 +148,20 @@ export function getDirectSupabaseCredentials(): { url: string; serviceKey: strin
   return { url: url.replace(/\/+$/, ''), serviceKey };
 }
 
+function buildSupabaseHeaders(
+  serviceKey: string,
+  extra: Record<string, string> = {}
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    ...extra,
+  };
+  if (!serviceKey.startsWith('sb_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 export function getDirectKvCredentials(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
   const token = (
@@ -167,10 +181,7 @@ export async function directLoadConfig(): Promise<Record<string, unknown>> {
         `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}` +
         `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
       const response = await fetch(endpoint, {
-        headers: {
-          apikey: supabase.serviceKey,
-          Authorization: `Bearer ${supabase.serviceKey}`,
-        },
+        headers: buildSupabaseHeaders(supabase.serviceKey),
         cache: 'no-store',
       });
       if (response.ok) {
@@ -225,12 +236,10 @@ export async function directSaveConfig(config: Record<string, unknown>) {
     const endpoint = `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=id`;
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        apikey: supabase.serviceKey,
-        Authorization: `Bearer ${supabase.serviceKey}`,
+      headers: buildSupabaseHeaders(supabase.serviceKey, {
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
+      }),
       body: JSON.stringify({
         id: SUPABASE_ROW_ID,
         config,
@@ -314,12 +323,10 @@ export async function directUploadImage(filename: string, dataUrl: string) {
     )}/${objectPath}`;
     const uploadRes = await fetch(uploadEndpoint, {
       method: 'POST',
-      headers: {
-        apikey: supabase.serviceKey,
-        Authorization: `Bearer ${supabase.serviceKey}`,
+      headers: buildSupabaseHeaders(supabase.serviceKey, {
         'Content-Type': info.mime,
         'x-upsert': 'true',
-      },
+      }),
       body: buffer,
     });
     if (!uploadRes.ok) {

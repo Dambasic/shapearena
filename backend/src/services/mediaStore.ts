@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getSupabaseCredentials } from './configStore.js';
+import { buildSupabaseHeaders, getSupabaseCredentials } from './configStore.js';
 
 export interface UploadImageInput {
   filename: string;
@@ -75,12 +75,10 @@ export async function storeImageAsset(input: UploadImageInput): Promise<UploadIm
     )}/${objectPath}`;
     const uploadRes = await fetch(uploadEndpoint, {
       method: 'POST',
-      headers: {
-        apikey: supabase.serviceKey,
-        Authorization: `Bearer ${supabase.serviceKey}`,
+      headers: buildSupabaseHeaders(supabase.serviceKey, {
         'Content-Type': formatInfo.mime,
         'x-upsert': 'true',
-      },
+      }),
       body: buffer,
     });
     if (!uploadRes.ok) {
