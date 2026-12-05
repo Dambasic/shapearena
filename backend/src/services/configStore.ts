@@ -102,7 +102,6 @@ export async function loadPublishedConfig(): Promise<ConfigRecord> {
         `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
       const response = await fetch(endpoint, {
         headers: buildSupabaseHeaders(supabase.serviceKey),
-        cache: 'no-store',
       });
       if (response.ok) {
         const rows = (await response.json()) as Array<{ config?: ConfigRecord }>;
@@ -123,7 +122,6 @@ export async function loadPublishedConfig(): Promise<ConfigRecord> {
         headers: {
           Authorization: `Bearer ${redis.token}`,
         },
-        cache: 'no-store',
       });
       if (response.ok) {
         const payload = (await response.json()) as { result?: string | ConfigRecord | null };

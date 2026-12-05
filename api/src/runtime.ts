@@ -54,6 +54,7 @@ export function applyCors(req: IncomingMessage, res: ServerResponse): boolean {
 export function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(payload));
 }
 
@@ -108,25 +109,25 @@ export function getBackendBaseUrl(): string | null {
 
 export async function forwardToBackend(
   endpointPath: string,
-  init: RequestInit = {}
+  init: { method?: string; body?: string; headers?: Record<string, string> } = {}
 ): Promise<{ status: number; data: unknown } | null> {
   const baseUrl = getBackendBaseUrl();
   if (!baseUrl) return null;
 
-  const headers = new Headers(init.headers);
+  const headers: Record<string, string> = { ...(init.headers ?? {}) };
   const internalKey = process.env.INTERNAL_API_SECRET?.trim();
   if (internalKey) {
-    headers.set('X-Internal-Api-Key', internalKey);
+    headers['X-Internal-Api-Key'] = internalKey;
   }
-  if (init.body && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+  if (init.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
   }
 
   const normalizedPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
   const response = await fetch(`${baseUrl}${normalizedPath}`, {
-    ...init,
+    method: init.method || 'GET',
+    body: init.body,
     headers,
-    cache: 'no-store',
   });
 
   const text = await response.text();
@@ -182,7 +183,6 @@ export async function directLoadConfig(): Promise<Record<string, unknown>> {
         `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
       const response = await fetch(endpoint, {
         headers: buildSupabaseHeaders(supabase.serviceKey),
-        cache: 'no-store',
       });
       if (response.ok) {
         const rows = (await response.json()) as Array<{ config?: Record<string, unknown> }>;
@@ -200,7 +200,6 @@ export async function directLoadConfig(): Promise<Record<string, unknown>> {
     try {
       const response = await fetch(`${kv.url}/get/${encodeURIComponent(KV_CONFIG_KEY)}`, {
         headers: { Authorization: `Bearer ${kv.token}` },
-        cache: 'no-store',
       });
       if (response.ok) {
         const json = (await response.json()) as { result?: string | Record<string, unknown> | null };
