@@ -8,6 +8,7 @@ import {
   forwardToBackend,
   getBackendBaseUrl,
   getDirectKvCredentials,
+  getDirectSupabaseCredentials,
   readJsonBody,
   sendJson,
 } from './runtime.js';
@@ -49,6 +50,7 @@ export async function handleApiHealth(req: ApiRequest, res: ServerResponse): Pro
     service: 'shape-arena-api',
     mode: 'direct',
     storage: {
+      supabaseConfigured: Boolean(getDirectSupabaseCredentials()),
       kvConfigured: Boolean(getDirectKvCredentials()),
       blobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
     },

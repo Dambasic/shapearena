@@ -164,7 +164,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
               ok: true,
               persistedToDisk: true,
               message:
-                'Saved & published! Changes are live and written to src/config/publishedConfig.json.',
+                'Saved & published! Changes are live and persisted to the backend database.',
             };
           }
         } else if (response.status !== 404) {

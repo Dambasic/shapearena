@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getSupabaseCredentials } from './configStore.js';
 
 export interface UploadImageInput {
   filename: string;
@@ -11,7 +12,7 @@ export interface UploadImageResult {
   ok: true;
   url: string;
   filename: string;
-  storage: 'blob' | 'disk' | 'inline';
+  storage: 'supabase' | 'blob' | 'disk' | 'inline';
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,7 @@ const MONOREPO_FRONTEND_UPLOADS_DIR = path.resolve(
   __dirname,
   '../../../frontend/public/images/uploads'
 );
+const SUPABASE_BUCKET = (process.env.SUPABASE_MEDIA_BUCKET || 'shape-arena-media').trim();
 
 const EXT_MAP: Record<string, { ext: string; mime: string }> = {
   png: { ext: 'png', mime: 'image/png' },
@@ -37,7 +39,8 @@ const SERVE_MIME_MAP: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
-export function getMediaStorageMode(): 'blob' | 'disk' | 'inline' {
+export function getMediaStorageMode(): 'supabase' | 'blob' | 'disk' | 'inline' {
+  if (getSupabaseCredentials()) return 'supabase';
   if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) return 'blob';
   if (process.env.VERCEL !== '1') return 'disk';
   return 'inline';
@@ -64,6 +67,39 @@ export async function storeImageAsset(input: UploadImageInput): Promise<UploadIm
   const safeName = `${baseName}-${Date.now()}.${formatInfo.ext}`;
   const buffer = Buffer.from(match[2], 'base64');
 
+  const supabase = getSupabaseCredentials();
+  if (supabase) {
+    const objectPath = `uploads/${safeName}`;
+    const uploadEndpoint = `${supabase.url}/storage/v1/object/${encodeURIComponent(
+      SUPABASE_BUCKET
+    )}/${objectPath}`;
+    const uploadRes = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        apikey: supabase.serviceKey,
+        Authorization: `Bearer ${supabase.serviceKey}`,
+        'Content-Type': formatInfo.mime,
+        'x-upsert': 'true',
+      },
+      body: buffer,
+    });
+    if (!uploadRes.ok) {
+      const errText = await uploadRes.text().catch(() => '');
+      throw new Error(
+        `Supabase Storage upload failed (HTTP ${uploadRes.status}): ${errText.slice(0, 180)}`
+      );
+    }
+    const publicUrl = `${supabase.url}/storage/v1/object/public/${encodeURIComponent(
+      SUPABASE_BUCKET
+    )}/${objectPath}`;
+    return {
+      ok: true,
+      url: publicUrl,
+      filename: safeName,
+      storage: 'supabase',
+    };
+  }
+
   const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
   if (blobToken) {
     const uploadRes = await fetch(`https://blob.vercel-storage.com/uploads/${safeName}`, {
@@ -82,7 +118,7 @@ export async function storeImageAsset(input: UploadImageInput): Promise<UploadIm
         `Vercel Blob upload failed (HTTP ${uploadRes.status}): ${errText.slice(0, 140)}`
       );
     }
-    const blobMeta = (await uploadRes.json()) as { url: string; pathname?: string };
+    const blobMeta = (await uploadRes.json()) as { url: string };
     return {
       ok: true,
       url: blobMeta.url,

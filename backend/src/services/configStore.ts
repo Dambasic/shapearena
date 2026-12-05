@@ -11,7 +11,7 @@ export interface ConfigRecord {
 export interface SaveConfigResult {
   ok: true;
   persistedToDisk: boolean;
-  storage: 'kv' | 'disk' | 'memory';
+  storage: 'supabase' | 'kv' | 'disk' | 'memory';
   savedAt: string;
   warning?: string;
 }
@@ -24,8 +24,21 @@ const MONOREPO_FRONTEND_CONFIG_PATH = path.resolve(
   '../../../frontend/src/config/publishedConfig.json'
 );
 const KV_CONFIG_KEY = process.env.CONFIG_STORAGE_KEY || 'shape_arena:published_config_v3';
+const SUPABASE_TABLE = (process.env.SUPABASE_CONFIG_TABLE || 'site_configs').trim();
+const SUPABASE_ROW_ID = (process.env.SUPABASE_CONFIG_ROW_ID || 'main').trim();
 
 let memoryCache: ConfigRecord | null = null;
+
+export function getSupabaseCredentials(): { url: string; serviceKey: string } | null {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const serviceKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  ).trim();
+  if (!url || !serviceKey) return null;
+  return { url: url.replace(/\/+$/, ''), serviceKey };
+}
 
 function getRedisCredentials(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
@@ -59,13 +72,39 @@ function readSeedFromDisk(): ConfigRecord {
   return { brand: {}, plans: [] };
 }
 
-export function getConfigStorageMode(): 'kv' | 'disk' | 'memory' {
+export function getConfigStorageMode(): 'supabase' | 'kv' | 'disk' | 'memory' {
+  if (getSupabaseCredentials()) return 'supabase';
   if (getRedisCredentials()) return 'kv';
   if (process.env.VERCEL !== '1') return 'disk';
   return 'memory';
 }
 
 export async function loadPublishedConfig(): Promise<ConfigRecord> {
+  const supabase = getSupabaseCredentials();
+  if (supabase) {
+    try {
+      const endpoint =
+        `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}` +
+        `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: supabase.serviceKey,
+          Authorization: `Bearer ${supabase.serviceKey}`,
+        },
+        cache: 'no-store',
+      });
+      if (response.ok) {
+        const rows = (await response.json()) as Array<{ config?: ConfigRecord }>;
+        if (Array.isArray(rows) && rows[0]?.config && typeof rows[0].config === 'object') {
+          memoryCache = rows[0].config;
+          return rows[0].config;
+        }
+      }
+    } catch {
+      // Fall back to seed JSON if table is empty or unreachable
+    }
+  }
+
   const redis = getRedisCredentials();
   if (redis) {
     try {
@@ -109,6 +148,37 @@ export async function savePublishedConfig(config: ConfigRecord): Promise<SaveCon
   const savedAt = new Date().toISOString();
   memoryCache = config;
 
+  const supabase = getSupabaseCredentials();
+  if (supabase) {
+    const endpoint = `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=id`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        apikey: supabase.serviceKey,
+        Authorization: `Bearer ${supabase.serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        id: SUPABASE_ROW_ID,
+        config,
+        updated_at: savedAt,
+      }),
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      throw new Error(
+        `Supabase config save failed (HTTP ${response.status}): ${text.slice(0, 180)}`
+      );
+    }
+    return {
+      ok: true,
+      persistedToDisk: true,
+      storage: 'supabase',
+      savedAt,
+    };
+  }
+
   const redis = getRedisCredentials();
   if (redis) {
     const response = await fetch(redis.url, {
@@ -136,7 +206,6 @@ export async function savePublishedConfig(config: ConfigRecord): Promise<SaveCon
     fs.mkdirSync(path.dirname(LOCAL_SEED_PATH), { recursive: true });
     fs.writeFileSync(LOCAL_SEED_PATH, formatted, 'utf8');
 
-    // Sync frontend seed JSON in local monorepo dev when present
     if (fs.existsSync(path.dirname(MONOREPO_FRONTEND_CONFIG_PATH))) {
       fs.writeFileSync(MONOREPO_FRONTEND_CONFIG_PATH, formatted, 'utf8');
     }
@@ -155,6 +224,6 @@ export async function savePublishedConfig(config: ConfigRecord): Promise<SaveCon
     storage: 'memory',
     savedAt,
     warning:
-      'Set KV_REST_API_URL + KV_REST_API_TOKEN (Upstash/Vercel KV) on Vercel for persistent database storage.',
+      'Set SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY on Vercel for persistent database storage.',
   };
 }

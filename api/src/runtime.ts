@@ -18,6 +18,9 @@ const MONOREPO_FRONTEND_CONFIG = path.resolve(
   '../../frontend/src/config/publishedConfig.json'
 );
 const KV_CONFIG_KEY = process.env.CONFIG_STORAGE_KEY || 'shape_arena:published_config_v3';
+const SUPABASE_TABLE = (process.env.SUPABASE_CONFIG_TABLE || 'site_configs').trim();
+const SUPABASE_ROW_ID = (process.env.SUPABASE_CONFIG_ROW_ID || 'main').trim();
+const SUPABASE_BUCKET = (process.env.SUPABASE_MEDIA_BUCKET || 'shape-arena-media').trim();
 
 export function applyCors(req: IncomingMessage, res: ServerResponse): boolean {
   const configured = (process.env.ALLOWED_ORIGINS || '')
@@ -134,6 +137,17 @@ export async function forwardToBackend(
   }
 }
 
+export function getDirectSupabaseCredentials(): { url: string; serviceKey: string } | null {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const serviceKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  ).trim();
+  if (!url || !serviceKey) return null;
+  return { url: url.replace(/\/+$/, ''), serviceKey };
+}
+
 export function getDirectKvCredentials(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
   const token = (
@@ -146,6 +160,30 @@ export function getDirectKvCredentials(): { url: string; token: string } | null 
 }
 
 export async function directLoadConfig(): Promise<Record<string, unknown>> {
+  const supabase = getDirectSupabaseCredentials();
+  if (supabase) {
+    try {
+      const endpoint =
+        `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}` +
+        `?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=config&limit=1`;
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: supabase.serviceKey,
+          Authorization: `Bearer ${supabase.serviceKey}`,
+        },
+        cache: 'no-store',
+      });
+      if (response.ok) {
+        const rows = (await response.json()) as Array<{ config?: Record<string, unknown> }>;
+        if (Array.isArray(rows) && rows[0]?.config && typeof rows[0].config === 'object') {
+          return rows[0].config;
+        }
+      }
+    } catch {
+      // Fall back to KV / seed JSON
+    }
+  }
+
   const kv = getDirectKvCredentials();
   if (kv) {
     try {
@@ -181,6 +219,31 @@ export async function directLoadConfig(): Promise<Record<string, unknown>> {
 
 export async function directSaveConfig(config: Record<string, unknown>) {
   const savedAt = new Date().toISOString();
+
+  const supabase = getDirectSupabaseCredentials();
+  if (supabase) {
+    const endpoint = `${supabase.url}/rest/v1/${encodeURIComponent(SUPABASE_TABLE)}?on_conflict=id`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        apikey: supabase.serviceKey,
+        Authorization: `Bearer ${supabase.serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        id: SUPABASE_ROW_ID,
+        config,
+        updated_at: savedAt,
+      }),
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      throw new Error(`Supabase config save failed (HTTP ${response.status}): ${text.slice(0, 180)}`);
+    }
+    return { ok: true, persistedToDisk: true, storage: 'supabase', savedAt };
+  }
+
   const kv = getDirectKvCredentials();
   if (kv) {
     const response = await fetch(kv.url, {
@@ -213,7 +276,7 @@ export async function directSaveConfig(config: Record<string, unknown>) {
     storage: 'stateless',
     savedAt,
     warning:
-      'Set BACKEND_SERVICE_URL or KV_REST_API_URL + KV_REST_API_TOKEN on Vercel for persistent storage.',
+      'Set BACKEND_SERVICE_URL or SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY on Vercel for persistent storage.',
   };
 }
 
@@ -241,10 +304,38 @@ export async function directUploadImage(filename: string, dataUrl: string) {
       .replace(/^-+|-+$/g, '')
       .slice(0, 48) || 'studio-asset';
   const safeName = `${baseName}-${Date.now()}.${info.ext}`;
+  const buffer = Buffer.from(match[2], 'base64');
+
+  const supabase = getDirectSupabaseCredentials();
+  if (supabase) {
+    const objectPath = `uploads/${safeName}`;
+    const uploadEndpoint = `${supabase.url}/storage/v1/object/${encodeURIComponent(
+      SUPABASE_BUCKET
+    )}/${objectPath}`;
+    const uploadRes = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        apikey: supabase.serviceKey,
+        Authorization: `Bearer ${supabase.serviceKey}`,
+        'Content-Type': info.mime,
+        'x-upsert': 'true',
+      },
+      body: buffer,
+    });
+    if (!uploadRes.ok) {
+      const text = await uploadRes.text().catch(() => '');
+      throw new Error(
+        `Supabase Storage upload failed (HTTP ${uploadRes.status}): ${text.slice(0, 180)}`
+      );
+    }
+    const publicUrl = `${supabase.url}/storage/v1/object/public/${encodeURIComponent(
+      SUPABASE_BUCKET
+    )}/${objectPath}`;
+    return { ok: true, url: publicUrl, filename: safeName, storage: 'supabase' };
+  }
 
   const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
   if (blobToken) {
-    const buffer = Buffer.from(match[2], 'base64');
     const uploadRes = await fetch(`https://blob.vercel-storage.com/uploads/${safeName}`, {
       method: 'PUT',
       headers: {
