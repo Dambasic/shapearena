@@ -23,7 +23,7 @@ This repository is structured as three independent Vercel-ready projects backed 
 
 ## Step 2: Deploy 3 Separate Projects on Vercel
 
-Import `shapearenawork/ShapeArenaWebsite` on Vercel **three times**:
+Import `Pehchaan-Digital/ShapeArenaWebsite` on Vercel **three times**:
 
 ### Project 1 — `backend`
 - **Root Directory**: `backend`
