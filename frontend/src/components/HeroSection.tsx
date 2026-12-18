@@ -79,17 +79,13 @@ export function HeroView({
         aria-hidden="true"
       />
 
-      {/* Main Content Container — positioned on the right side so hero subject on left stays open */}
+      {/* Main Content Container — aligned cleanly on the left side */}
       <div
         className={`relative z-10 mx-auto my-auto w-full ${
           isPreview ? '' : 'max-w-7xl px-4 sm:px-6 lg:px-8'
         }`}
       >
-        <div
-          className={`flex ${
-            isMobilePreview ? 'justify-start' : 'justify-end'
-          }`}
-        >
+        <div className="flex justify-start">
           <motion.div
             initial={prefersReducedMotion || isPreview ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
