@@ -72,12 +72,13 @@
 }
 
 .bg-instagram-btn {
-  background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 48%, #f5d0fe 100%);
-  color: #3b0764;
+  background: linear-gradient(135deg, #833ab4 0%, #fd1d79 52%, #ff7a00 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 
 .bg-instagram-btn:hover {
-  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 48%, #fae8ff 100%);
+  background: linear-gradient(135deg, #9645cc 0%, #ff2e86 52%, #ff8c1a 100%);
 }
 
 /* Native dark controls so <select> option popups stay readable */

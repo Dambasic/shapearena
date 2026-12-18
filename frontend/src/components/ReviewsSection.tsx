@@ -182,7 +182,7 @@ export function ReviewsSection() {
             href={config.contact.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-instagram-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold shadow-[0_12px_28px_rgba(216,180,254,0.35)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8B4FE] sm:text-base"
+            className="bg-instagram-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold shadow-[0_12px_28px_rgba(253,29,121,0.32)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FD1D79] sm:text-base"
           >
             <Instagram className="h-4 w-4" aria-hidden="true" />
             <span>Read More Reviews on Instagram</span>
