@@ -133,7 +133,7 @@ export function AboutUsPage({
 
           <h1 className="font-display mt-5 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
             Welcome to Shape Arena –{' '}
-            <span className="italic text-gold-gradient">Women&apos;s Fitness Club</span>
+            <span className="text-gold-gradient">Women&apos;s Fitness Club</span>
           </h1>
 
           <p className="mt-4 font-display text-xl font-semibold text-[#FCE38A] sm:text-2xl">
@@ -279,7 +279,7 @@ export function AboutUsPage({
                       </ul>
                     </div>
 
-                    <blockquote className="rounded-2xl border-l-4 border-[#F5C542] bg-white/5 p-4 text-sm italic leading-relaxed text-[#FCE38A] sm:text-base">
+                    <blockquote className="rounded-2xl border-l-4 border-[#F5C542] bg-white/5 p-4 text-sm leading-relaxed text-[#FCE38A] sm:text-base">
                       &ldquo;Fitness is not just about appearance; it is about strength, discipline,
                       self-belief and a healthier way of life.&rdquo;
                     </blockquote>
@@ -613,7 +613,7 @@ export function AboutUsPage({
 
           <h2 className="font-display mt-5 text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
             A Strong Woman Doesn&apos;t Just Build Herself —{' '}
-            <span className="italic text-gold-gradient">She Builds a Community.</span>
+            <span className="text-gold-gradient">She Builds a Community.</span>
           </h2>
 
           <div className="mx-auto mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-neutral-300 sm:text-base">

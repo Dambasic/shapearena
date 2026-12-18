@@ -2,10 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronDown,
-  Dumbbell,
-  HeartPulse,
   MessageCircle,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -17,13 +14,6 @@ import {
   type SiteConfig,
 } from '../config/siteConfig';
 import { useSiteConfig } from '../context/SiteConfigContext';
-
-const BENEFITS = [
-  { icon: Dumbbell, label: 'Build Strength' },
-  { icon: HeartPulse, label: 'Improve Heart Health' },
-  { icon: ShieldCheck, label: 'Manage Weight' },
-  { icon: Sparkles, label: 'Feel Confident' },
-] as const;
 
 const POSITION_CLASS: Record<HeroBackgroundPosition, string> = {
   center: 'object-center',
@@ -67,7 +57,7 @@ export function HeroView({
           ? isMobilePreview
             ? 'min-h-[540px] rounded-2xl border border-white/15 px-4 py-6'
             : 'min-h-[420px] rounded-2xl border border-white/15 px-5 py-8 sm:px-8 sm:py-10'
-          : 'min-h-[calc(100svh-4.5rem)] pb-24 pt-6 sm:pb-16 sm:pt-20 lg:pb-16 lg:pt-24'
+          : 'min-h-[calc(100svh-4.5rem)] pb-20 pt-10 sm:pb-16 sm:pt-20 lg:pb-16 lg:pt-24'
       }`}
     >
       {/* Background Image Layer (unmodified opacity; darkness controlled strictly by separate overlay layer) */}
@@ -89,27 +79,28 @@ export function HeroView({
         aria-hidden="true"
       />
 
-      {/* Main Content Container (sits cleanly above the overlay so text/buttons stay 100% crisp) */}
+      {/* Main Content Container — positioned on the right side so hero subject on left stays open */}
       <div
         className={`relative z-10 mx-auto my-auto w-full ${
           isPreview ? '' : 'max-w-7xl px-4 sm:px-6 lg:px-8'
         }`}
       >
         <div
-          className={`grid items-center gap-5 sm:gap-8 ${
-            isPreview
-              ? isMobilePreview
-                ? 'grid-cols-1 gap-5'
-                : 'md:grid-cols-12'
-              : 'lg:grid-cols-12 lg:gap-12'
+          className={`flex ${
+            isMobilePreview ? 'justify-start' : 'justify-end'
           }`}
         >
-          {/* Left Column: Headline, Copy, Primary CTAs */}
           <motion.div
             initial={prefersReducedMotion || isPreview ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: 'easeOut' }}
-            className={isPreview ? (isMobilePreview ? 'col-span-1' : 'md:col-span-7') : 'lg:col-span-7'}
+            className={`w-full ${
+              isPreview
+                ? isMobilePreview
+                  ? 'max-w-full'
+                  : 'md:w-[58%] md:max-w-lg'
+                : 'md:w-[58%] lg:w-[50%] lg:max-w-xl'
+            }`}
           >
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase text-[#FCE38A] drop-shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#F5C542]" aria-hidden="true" />
@@ -125,11 +116,11 @@ export function HeroView({
                   : 'text-4xl sm:text-5xl md:text-6xl lg:text-[4.15rem]'
               }`}
             >
-              Stay <span className="italic text-gold-gradient">Fit.</span>{' '}
+              Stay <span className="text-gold-gradient">Fit.</span>{' '}
               <br className="hidden sm:inline" />
-              Stay <span className="italic text-gold-gradient">Healthy.</span>{' '}
+              Stay <span className="text-gold-gradient">Healthy.</span>{' '}
               <br />
-              Stay <span className="italic text-gold-gradient">Happy.</span>
+              Stay <span className="text-gold-gradient">Happy.</span>
             </h1>
 
             <div
@@ -149,7 +140,7 @@ export function HeroView({
 
             {/* Primary & Secondary CTAs */}
             <div
-              className={`mt-4 sm:mt-7 flex gap-3 sm:gap-3.5 ${
+              className={`mt-5 sm:mt-7 flex gap-3 sm:gap-3.5 ${
                 isMobilePreview
                   ? 'flex-col pointer-events-none'
                   : isPreview
@@ -182,62 +173,10 @@ export function HeroView({
               </a>
             </div>
 
-            <p className="mt-4 sm:mt-7 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.13em] uppercase text-[#FCE38A] drop-shadow-sm sm:text-sm sm:tracking-[0.2em]">
+            <p className="mt-5 sm:mt-7 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.13em] uppercase text-[#FCE38A] drop-shadow-sm sm:text-sm sm:tracking-[0.2em]">
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#F5C542]" aria-hidden="true" />
               <span>{siteData.brand.highlightPill}</span>
             </p>
-          </motion.div>
-
-          {/* Right Column: Lighter, Compact "Why Women Choose Us" Card */}
-          <motion.div
-            initial={prefersReducedMotion || isPreview ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1, ease: 'easeOut' }}
-            className={isPreview ? (isMobilePreview ? 'col-span-1' : 'md:col-span-5') : 'lg:col-span-5'}
-          >
-            <div
-              className={`rounded-2xl border border-white/15 bg-[#161616]/82 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.45)] ${
-                isPreview ? 'p-4' : 'mx-auto max-w-md p-4 lg:ml-auto lg:mr-0 sm:p-7'
-              }`}
-            >
-              <p className="text-xs font-semibold tracking-wide text-[#F5C542]">
-                Why Women Choose Us
-              </p>
-              <h2
-                className={`font-display mt-1 font-bold leading-snug text-white ${
-                  isPreview ? 'text-base' : 'text-lg sm:text-2xl'
-                }`}
-              >
-                Empowering Workouts in a Supportive Space
-              </h2>
-
-              {/* Clean, unboxed 2x2 benefit grid */}
-              <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:mt-5 sm:gap-x-4 sm:gap-y-3.5">
-                {BENEFITS.map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 sm:gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5C542]/15 text-[#F5C542] sm:h-9 sm:w-9">
-                      <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-                    </span>
-                    <span
-                      className={`font-medium text-neutral-100 ${
-                        isPreview ? 'text-xs' : 'text-xs sm:text-sm'
-                      }`}
-                    >
-                      {label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <p
-                className={`mt-3.5 border-t border-white/10 pt-3 leading-relaxed text-neutral-300 sm:mt-5 sm:pt-4 ${
-                  isPreview ? 'text-[11px]' : 'text-xs sm:text-sm'
-                }`}
-              >
-                Zumba, aerobics, stepper, yoga, mat workouts, cardio, and strength floor — tailored
-                for every stage of your fitness journey.
-              </p>
-            </div>
           </motion.div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -166,6 +166,29 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
     heroBackgroundDarkness: clampDarkness(config.media.heroBackgroundDarkness, 45),
     heroBackgroundPosition: normalizeHeroPosition(config.media.heroBackgroundPosition),
   }));
+
+  useEffect(() => {
+    setHeroBgDraft({
+      heroImageUrl: draftConfig.media.heroImageUrl,
+      heroBackgroundDarkness: clampDarkness(draftConfig.media.heroBackgroundDarkness, 45),
+      heroBackgroundPosition: normalizeHeroPosition(draftConfig.media.heroBackgroundPosition),
+    });
+  }, [
+    draftConfig.media.heroImageUrl,
+    draftConfig.media.heroBackgroundDarkness,
+    draftConfig.media.heroBackgroundPosition,
+  ]);
+
+  const updateHeroBgDraft = (patch: Partial<HeroBackgroundSettingsInput>) => {
+    setHeroBgDraft((prev) => ({ ...prev, ...patch }));
+    setDraftConfig((prev) => ({
+      ...prev,
+      media: {
+        ...prev.media,
+        ...patch,
+      },
+    }));
+  };
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
@@ -213,7 +236,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
   };
 
   const handleHeroBgResetDefault = () => {
-    setHeroBgDraft({
+    updateHeroBgDraft({
       heroImageUrl: defaultSiteConfig.media.heroImageUrl,
       heroBackgroundDarkness: 45,
       heroBackgroundPosition: 'center',
@@ -850,7 +873,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                         label="Upload / Replace Image"
                         onUploaded={(url) => {
                           setHeroUploadError(null);
-                          setHeroBgDraft((prev) => ({ ...prev, heroImageUrl: url }));
+                          updateHeroBgDraft({ heroImageUrl: url });
                         }}
                         onError={(err) => setHeroUploadError(err)}
                       />
@@ -887,7 +910,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                         value={heroBgDraft.heroImageUrl}
                         onChange={(e) => {
                           setHeroUploadError(null);
-                          setHeroBgDraft((prev) => ({ ...prev, heroImageUrl: e.target.value }));
+                          updateHeroBgDraft({ heroImageUrl: e.target.value });
                         }}
                         placeholder="/images/hero-studio.jpg"
                         className={inputClass}
@@ -926,10 +949,9 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                           step={1}
                           value={heroBgDraft.heroBackgroundDarkness}
                           onChange={(e) =>
-                            setHeroBgDraft((prev) => ({
-                              ...prev,
+                            updateHeroBgDraft({
                               heroBackgroundDarkness: Number(e.target.value),
-                            }))
+                            })
                           }
                           className="sa-range-slider h-2.5 w-full cursor-pointer appearance-none rounded-lg bg-neutral-700 accent-[#F5C542]"
                         />
@@ -960,10 +982,9 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                               type="button"
                               aria-pressed={isSelected}
                               onClick={() =>
-                                setHeroBgDraft((prev) => ({
-                                  ...prev,
+                                updateHeroBgDraft({
                                   heroBackgroundPosition: pos,
-                                }))
+                                })
                               }
                               className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
                                 isSelected

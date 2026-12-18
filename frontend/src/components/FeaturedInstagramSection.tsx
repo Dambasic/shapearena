@@ -40,7 +40,7 @@ export function FeaturedInstagramSection() {
               id="featured-cover-heading"
               className="font-display mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl"
             >
-              Make Fitness a <span className="italic text-gold-gradient">Priority Again.</span>
+              Make Fitness a <span className="text-gold-gradient">Priority Again.</span>
             </h2>
 
             <p className="mt-3 text-sm leading-relaxed text-neutral-200 sm:mt-4 sm:text-base">

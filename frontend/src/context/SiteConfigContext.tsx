@@ -76,21 +76,25 @@ async function compressImageDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const maxDim = 1600;
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(rawUrl);
-        return;
+      const renderScaled = (maxDim: number, mime: string, quality: number) => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return rawUrl;
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL(mime, quality);
+      };
+
+      const keepPng = file.type === 'image/png' && file.size <= 450 * 1024;
+      let output = renderScaled(1600, keepPng ? 'image/png' : 'image/jpeg', 0.84);
+      if (output.length > 2_400_000) {
+        output = renderScaled(1200, 'image/jpeg', 0.78);
       }
-      ctx.drawImage(img, 0, 0, w, h);
-      const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-      resolve(canvas.toDataURL(mime, 0.86));
+      resolve(output);
     };
     img.onerror = () => reject(new Error('The selected file could not be decoded as an image.'));
     img.src = rawUrl;
@@ -114,10 +118,36 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
     let active = true;
     fetch(buildApiUrl('/api/publish-config'))
       .then((res) => (res.ok ? res.json() : null))
-      .then((diskOverrides) => {
-        if (!active || !diskOverrides || Object.keys(diskOverrides).length === 0) return;
-        if (!window.localStorage.getItem(STORAGE_KEY)) {
-          const merged = mergeSiteConfig(diskOverrides as Partial<SiteConfig>);
+      .then((remoteConfig) => {
+        if (!active || !remoteConfig || !remoteConfig.brand || !remoteConfig.plans) return;
+        const remoteStamp =
+          typeof remoteConfig._updatedAt === 'string' ? Date.parse(remoteConfig._updatedAt) : 0;
+
+        let localStamp = 0;
+        let hasLocal = false;
+        try {
+          const rawLocal = window.localStorage.getItem(STORAGE_KEY);
+          if (rawLocal) {
+            hasLocal = true;
+            const parsedLocal = JSON.parse(rawLocal) as { _updatedAt?: string };
+            if (typeof parsedLocal?._updatedAt === 'string') {
+              localStamp = Date.parse(parsedLocal._updatedAt) || 0;
+            }
+          }
+        } catch {
+          hasLocal = false;
+        }
+
+        if (!hasLocal || (remoteStamp > 0 && remoteStamp >= localStamp)) {
+          const merged = mergeSiteConfig(remoteConfig as Partial<SiteConfig>);
+          try {
+            window.localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ ...merged, _updatedAt: remoteConfig._updatedAt })
+            );
+          } catch {
+            // Ignore localStorage quota error
+          }
           setPublishedConfig(merged);
           setDraftConfig(merged);
         }
@@ -135,8 +165,11 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
 
   const persistConfig = useCallback(
     async (nextConfig: SiteConfig, syncDraft = true): Promise<PublishResult> => {
+      const updatedAt = new Date().toISOString();
+      const payloadToPersist = { ...nextConfig, _updatedAt: updatedAt };
+
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextConfig));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payloadToPersist));
       } catch {
         return {
           ok: false,
@@ -155,7 +188,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
         const response = await fetch(buildApiUrl('/api/publish-config'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextConfig),
+          body: JSON.stringify(payloadToPersist),
         });
         if (response.ok) {
           const result = (await response.json()) as { persistedToDisk?: boolean };
