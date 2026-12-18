@@ -659,7 +659,7 @@ export function AboutUsPage({
               href={joinWhatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-gold-gradient px-7 py-3.5 text-sm font-bold text-[#111111] shadow-[0_10px_28px_rgba(245,197,66,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105"
+              className="bg-whatsapp-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold shadow-[0_10px_28px_rgba(37,211,102,0.3)] transition-all hover:-translate-y-0.5"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>JOIN SHAPE ARENA</span>

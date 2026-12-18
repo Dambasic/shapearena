@@ -72,42 +72,44 @@ export function ContactSection() {
               </div>
 
               <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5B84B]/35 bg-[#0A0A0A] text-[#F5C542]">
+                <span className="bg-whatsapp-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-400">
                     WhatsApp Enquiries
                   </dt>
-                  <dd className="mt-1 font-medium text-white">
+                  <dd className="mt-1.5 font-medium text-white">
                     <a
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#FCE38A] underline decoration-[#E5B84B]/50 underline-offset-4 hover:text-[#F5C542]"
+                      className="bg-whatsapp-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5"
                     >
-                      {contact.whatsappDisplay}
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{contact.whatsappDisplay}</span>
                     </a>
                   </dd>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5B84B]/35 bg-[#0A0A0A] text-[#F5C542]">
+                <span className="bg-instagram-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm">
                   <Instagram className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-400">
                     Instagram Profile
                   </dt>
-                  <dd className="mt-1 font-medium text-white">
+                  <dd className="mt-1.5 font-medium text-white">
                     <a
                       href={contact.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#FCE38A] underline decoration-[#E5B84B]/50 underline-offset-4 hover:text-[#F5C542]"
+                      className="bg-instagram-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5"
                     >
-                      {contact.instagramHandle}
+                      <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{contact.instagramHandle}</span>
                     </a>
                   </dd>
                 </div>

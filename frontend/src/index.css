@@ -61,6 +61,25 @@
   background: linear-gradient(135deg, #fce38a 0%, #f5c542 48%, #d49b27 100%);
 }
 
+/* Social brand button colors */
+.bg-whatsapp-btn {
+  background: linear-gradient(135deg, #25d366 0%, #1ebe5b 100%);
+  color: #052e16;
+}
+
+.bg-whatsapp-btn:hover {
+  background: linear-gradient(135deg, #2de070 0%, #22c55e 100%);
+}
+
+.bg-instagram-btn {
+  background: linear-gradient(135deg, #833ab4 0%, #9333ea 55%, #a855f7 100%);
+  color: #ffffff;
+}
+
+.bg-instagram-btn:hover {
+  background: linear-gradient(135deg, #9344c7 0%, #a855f7 55%, #b668fb 100%);
+}
+
 /* Native dark controls so <select> option popups stay readable */
 select,
 select.sa-field-control,

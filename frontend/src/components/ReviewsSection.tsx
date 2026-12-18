@@ -96,7 +96,7 @@ export function ReviewsSection() {
                           <p className="text-sm font-bold text-[#FCE38A]">{video.memberName}</p>
                           <p className="text-xs text-neutral-300">{video.instagramHandle}</p>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gold-gradient px-3 py-1 text-[11px] font-bold text-[#0A0A0A]">
+                        <span className="bg-instagram-btn inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold shadow-sm">
                           <span>Watch</span>
                           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                         </span>
@@ -166,7 +166,7 @@ export function ReviewsSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View ${review.memberName} review on Instagram`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5D9C3] text-neutral-700 transition-colors hover:border-[#A47212] hover:text-[#A47212]"
+                    className="bg-instagram-btn inline-flex h-10 w-10 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105"
                   >
                     <Instagram className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -182,9 +182,9 @@ export function ReviewsSection() {
             href={config.contact.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#0A0A0A] px-7 py-3.5 text-sm font-bold text-[#FCE38A] shadow-[0_12px_30px_rgba(10,10,10,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1A1A1A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A47212] sm:text-base"
+            className="bg-instagram-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold shadow-[0_12px_30px_rgba(147,51,234,0.34)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9333EA] sm:text-base"
           >
-            <Instagram className="h-4 w-4 text-[#F5C542]" aria-hidden="true" />
+            <Instagram className="h-4 w-4" aria-hidden="true" />
             <span>Read More Reviews on Instagram</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>

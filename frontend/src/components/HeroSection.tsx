@@ -173,11 +173,11 @@ export function HeroView({
                 target={isPreview ? undefined : '_blank'}
                 rel={isPreview ? undefined : 'noopener noreferrer'}
                 tabIndex={isPreview ? -1 : undefined}
-                className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-white/25 bg-[#181818]/80 font-semibold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F5C542] hover:text-[#FCE38A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C542] ${
+                className={`bg-whatsapp-btn inline-flex items-center justify-center gap-2.5 rounded-full font-bold shadow-[0_10px_28px_rgba(37,211,102,0.3)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] ${
                   isPreview ? 'px-5 py-2.5 text-xs' : 'min-h-[46px] sm:min-h-[48px] px-7 py-3 sm:py-3.5 text-sm sm:text-base'
                 }`}
               >
-                <MessageCircle className="h-4 w-4 text-[#F5C542]" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Enquire on WhatsApp</span>
               </a>
             </div>

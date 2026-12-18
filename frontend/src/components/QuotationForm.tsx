@@ -423,7 +423,7 @@ export function QuotationForm() {
 
         <button
           type="submit"
-          className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-gold-gradient px-6 py-3.5 text-sm font-bold tracking-wide text-[#0A0A0A] shadow-[0_10px_28px_rgba(245,197,66,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE38A] sm:text-base"
+          className="bg-whatsapp-btn flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-bold tracking-wide shadow-[0_10px_28px_rgba(37,211,102,0.3)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] sm:text-base"
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           <span>Get My Quotation on WhatsApp</span>
@@ -445,7 +445,7 @@ export function QuotationForm() {
                   href={generatedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#F5C542] underline decoration-[#F5C542]/60 underline-offset-4 hover:text-[#FCE38A]"
+                  className="bg-whatsapp-btn mt-1 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-sm"
                 >
                   <span>Open Pre-filled Message in WhatsApp</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

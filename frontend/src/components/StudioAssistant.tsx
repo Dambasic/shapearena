@@ -2,6 +2,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
+  Instagram,
   MessageCircle,
   RotateCcw,
   Send,
@@ -443,10 +444,14 @@ export function StudioAssistant({ onNavigatePage, onNavigateSection }: StudioAss
                             href={action.target}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B84B]/55 bg-[#1B170C] px-3 py-1.5 text-[11px] font-semibold text-[#FCE38A] transition-colors hover:bg-[#F5C542] hover:text-[#0A0A0A]"
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold shadow-sm transition-transform hover:-translate-y-0.5 ${
+                              action.type === 'whatsapp' ? 'bg-whatsapp-btn' : 'bg-instagram-btn'
+                            }`}
                           >
-                            {action.type === 'whatsapp' && (
+                            {action.type === 'whatsapp' ? (
                               <MessageCircle className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <Instagram className="h-3 w-3" aria-hidden="true" />
                             )}
                             <span>{action.label}</span>
                           </a>

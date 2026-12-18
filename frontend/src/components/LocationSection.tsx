@@ -67,7 +67,7 @@ export function LocationSection() {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold-gradient px-6 py-3 text-sm font-bold text-[#0A0A0A] shadow-sm transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A47212]"
+                className="bg-whatsapp-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-[0_8px_22px_rgba(37,211,102,0.26)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Enquire on WhatsApp</span>

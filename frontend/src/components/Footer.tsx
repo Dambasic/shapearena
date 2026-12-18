@@ -159,12 +159,12 @@ export function Footer({ onOpenAdmin, onNavigatePage, onNavigateSection }: Foote
                 <span>{contact.phoneDisplay}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F5C542]" aria-hidden="true" />
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#FCE38A]"
+                  className="font-semibold text-[#25D366] hover:underline"
                 >
                   {contact.whatsappDisplay}
                 </a>
