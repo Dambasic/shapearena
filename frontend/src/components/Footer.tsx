@@ -29,9 +29,9 @@ export function Footer({ onOpenAdmin, onNavigatePage, onNavigateSection }: Foote
                 href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/15 bg-[#121212] px-4 py-2 text-xs font-semibold text-neutral-200 transition-colors hover:border-[#F5C542] hover:text-[#FCE38A]"
+                className="bg-instagram-btn inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5"
               >
-                <Instagram className="h-4 w-4 text-[#F5C542]" aria-hidden="true" />
+                <Instagram className="h-4 w-4" aria-hidden="true" />
                 <span>Instagram</span>
               </a>
 
@@ -39,7 +39,7 @@ export function Footer({ onOpenAdmin, onNavigatePage, onNavigateSection }: Foote
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#0A0A0A] transition-all hover:brightness-105"
+                className="bg-whatsapp-btn inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>WhatsApp Enquiry</span>
