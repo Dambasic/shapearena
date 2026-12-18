@@ -165,16 +165,21 @@ export function FacilitiesSection() {
                       {facility.description}
                     </p>
 
-                    <ul className="mt-4 space-y-2 border-t border-[#F0E7D6] pt-4 text-xs font-medium text-neutral-700 sm:text-sm">
-                      {facility.highlights.map((highlight) => (
-                        <li key={highlight} className="flex items-center gap-2.5">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F5C542]/20 text-[#9A6A0A]">
-                            <Check className="h-3 w-3" aria-hidden="true" />
-                          </span>
-                          <span>{highlight}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {facility.highlights.some((h) => h.trim() !== '') && (
+                      <ul className="mt-4 space-y-2 border-t border-[#F0E7D6] pt-4 text-xs font-medium text-neutral-700 sm:text-sm">
+                        {facility.highlights
+                          .map((h) => h.trim())
+                          .filter(Boolean)
+                          .map((highlight, idx) => (
+                            <li key={`${highlight}-${idx}`} className="flex items-center gap-2.5">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F5C542]/20 text-[#9A6A0A]">
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                              </span>
+                              <span>{highlight}</span>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
 

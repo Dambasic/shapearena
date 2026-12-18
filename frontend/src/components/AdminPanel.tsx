@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Download,
+  Dumbbell,
   ExternalLink,
   Eye,
   EyeOff,
@@ -36,6 +37,7 @@ import {
   defaultSiteConfig,
   extractGoogleMapsEmbedSrc,
   type CustomerReview,
+  type FitnessFacility,
   type GalleryCategory,
   type GalleryItem,
   type HeroBackgroundPosition,
@@ -45,9 +47,24 @@ import {
 import { type HeroBackgroundSettingsInput, useSiteConfig } from '../context/SiteConfigContext';
 import { HeroView } from './HeroSection';
 
-type AdminTab = 'overview' | 'hero-bg' | 'brand' | 'gallery' | 'reviews' | 'plans' | 'contact';
+type AdminTab =
+  | 'overview'
+  | 'hero-bg'
+  | 'brand'
+  | 'facilities'
+  | 'gallery'
+  | 'reviews'
+  | 'plans'
+  | 'contact';
 
 const AUTH_SESSION_KEY = 'shape_arena_admin_authed_v1';
+
+const FACILITY_CATEGORIES: FitnessFacility['category'][] = [
+  'Strength & Gym',
+  'Dance & Group',
+  'Mind & Core',
+  'Coaching & Wellness',
+];
 
 const GALLERY_CATEGORIES: GalleryCategory[] = [
   'Main Gym',
@@ -337,6 +354,15 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
       tab: 'brand' as AdminTab,
     },
     {
+      label: 'Our Fitness Facilities',
+      ready: draftConfig.facilities.length > 0,
+      detail:
+        draftConfig.facilities.length > 0
+          ? `${draftConfig.facilities.length} fitness facilities published`
+          : 'No fitness facilities configured',
+      tab: 'facilities' as AdminTab,
+    },
+    {
       label: 'Studio Photo Gallery',
       ready: galleryPlaceholders === 0,
       detail:
@@ -399,6 +425,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
     { id: 'overview', label: 'Publish & Overview', icon: LayoutDashboard },
     { id: 'hero-bg', label: 'Hero Background Settings', icon: SlidersHorizontal },
     { id: 'brand', label: 'Brand & Hero', icon: Sparkles },
+    { id: 'facilities', label: 'Fitness Facilities', icon: Dumbbell },
     { id: 'gallery', label: 'Gallery Photos', icon: ImageIcon },
     { id: 'reviews', label: 'Video & Text Reviews', icon: Film },
     { id: 'plans', label: 'Plans & Guidelines', icon: ClipboardList },
@@ -428,6 +455,47 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
       isPlaceholder: false,
     };
     setDraftConfig((prev) => ({ ...prev, gallery: [...prev.gallery, newItem] }));
+  };
+
+  const renumberFacilities = (items: FitnessFacility[]): FitnessFacility[] =>
+    items.map((item, idx) => ({
+      ...item,
+      number: String(idx + 1).padStart(2, '0'),
+    }));
+
+  const moveFacilityItem = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= draftConfig.facilities.length) return;
+    setDraftConfig((prev) => {
+      const next = [...prev.facilities];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return { ...prev, facilities: renumberFacilities(next) };
+    });
+  };
+
+  const addFacilityItem = () => {
+    setDraftConfig((prev) => {
+      const nextIndex = prev.facilities.length + 1;
+      const newFacility: FitnessFacility = {
+        id: `facility-${Date.now()}`,
+        number: String(nextIndex).padStart(2, '0'),
+        name: 'New Fitness Program',
+        description:
+          'Women-only guided fitness training program tailored for strength, energy, and confidence.',
+        category: 'Strength & Gym',
+        imageUrl: '/images/gallery-main-gym.jpg',
+        highlights: ['Guided Coaching', 'All Fitness Levels', 'Women-Only Studio'],
+      };
+      return { ...prev, facilities: [...prev.facilities, newFacility] };
+    });
+  };
+
+  const removeFacilityItem = (id: string) => {
+    setDraftConfig((prev) => ({
+      ...prev,
+      facilities: renumberFacilities(prev.facilities.filter((f) => f.id !== id)),
+    }));
   };
 
   const moveAchievementItem = (index: number, direction: -1 | 1) => {
@@ -1223,7 +1291,238 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
             </div>
           )}
 
-          {/* TAB 3: GALLERY PHOTOS & OUR ACHIEVEMENTS */}
+          {/* TAB 3: OUR FITNESS FACILITIES */}
+          {activeTab === 'facilities' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121212] p-6">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">
+                    Our Fitness Facilities ({draftConfig.facilities.length})
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-300">
+                    Add, remove, reorder, update facility descriptions &amp; highlights, and upload
+                    real photos shown on the Home page.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href="#facilities"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/15 bg-[#0B0B0B] px-4 py-2 text-xs font-semibold text-neutral-200 hover:border-[#F5C542] hover:text-[#FCE38A]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>View Section</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={addFacilityItem}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Facility</span>
+                  </button>
+                </div>
+              </div>
+
+              {draftConfig.facilities.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-white/15 bg-[#121212] p-8 text-center">
+                  <p className="text-sm text-neutral-300">
+                    No fitness facilities configured yet. Click &ldquo;Add Facility&rdquo; above to
+                    create your first program card.
+                  </p>
+                </div>
+              ) : (
+                draftConfig.facilities.map((facility, idx) => (
+                  <div
+                    key={facility.id}
+                    className="grid grid-cols-1 gap-5 rounded-2xl border border-white/10 bg-[#121212] p-5 md:grid-cols-12"
+                  >
+                    <div className="space-y-3 md:col-span-4">
+                      <img
+                        src={facility.imageUrl}
+                        alt={facility.name}
+                        className="aspect-[4/3] w-full rounded-xl border border-white/10 object-cover"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ImageUploadButton
+                          label="Change Photo"
+                          onError={(err) => showToast('error', err)}
+                          onUploaded={(url) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id ? { ...f, imageUrl: url } : f
+                              ),
+                            }))
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() => moveFacilityItem(idx, -1)}
+                          disabled={idx === 0}
+                          aria-label={`Move ${facility.name} up`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#0B0B0B] text-neutral-300 hover:border-[#F5C542] disabled:opacity-40"
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveFacilityItem(idx, 1)}
+                          disabled={idx === draftConfig.facilities.length - 1}
+                          aria-label={`Move ${facility.name} down`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#0B0B0B] text-neutral-300 hover:border-[#F5C542] disabled:opacity-40"
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFacilityItem(facility.id)}
+                          aria-label={`Remove ${facility.name}`}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-500/35 bg-red-950/30 px-2.5 text-xs font-semibold text-red-300 hover:bg-red-950/60"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:col-span-8">
+                      <div>
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Facility Name
+                        </label>
+                        <input
+                          type="text"
+                          value={facility.name}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id ? { ...f, name: e.target.value } : f
+                              ),
+                            }))
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Category
+                        </label>
+                        <select
+                          value={facility.category}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id
+                                  ? {
+                                      ...f,
+                                      category: e.target.value as FitnessFacility['category'],
+                                    }
+                                  : f
+                              ),
+                            }))
+                          }
+                          className={inputClass}
+                        >
+                          {FACILITY_CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Number Badge
+                        </label>
+                        <input
+                          type="text"
+                          value={facility.number}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id ? { ...f, number: e.target.value } : f
+                              ),
+                            }))
+                          }
+                          placeholder="01"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Image URL / Path
+                        </label>
+                        <input
+                          type="text"
+                          value={facility.imageUrl}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id ? { ...f, imageUrl: e.target.value } : f
+                              ),
+                            }))
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Description
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={facility.description}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id ? { ...f, description: e.target.value } : f
+                              ),
+                            }))
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-neutral-300">
+                          Highlights (one bullet per line)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={facility.highlights.join('\n')}
+                          onChange={(e) =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              facilities: p.facilities.map((f) =>
+                                f.id === facility.id
+                                  ? { ...f, highlights: e.target.value.split('\n') }
+                                  : f
+                              ),
+                            }))
+                          }
+                          placeholder="Full Body Toning&#10;Coach Supervision&#10;Women-Only Floor"
+                          className={`${inputClass} min-h-[84px]`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: GALLERY PHOTOS & OUR ACHIEVEMENTS */}
           {activeTab === 'gallery' && (
             <div className="space-y-5">
               {/* Gallery Section Switcher */}

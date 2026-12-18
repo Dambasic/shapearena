@@ -231,7 +231,7 @@ function answerStudioQuestion(
   // 10. Greetings
   if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening|hii+)\b/.test(q)) {
     return {
-      text: `Hello! Welcome to ${config.brand.name} ("${config.brand.positioning}"). Ask me about our 10 fitness facilities, membership plans, founder ${config.about.founderName}, studio address, or how to join on WhatsApp!`,
+      text: `Hello! Welcome to ${config.brand.name} ("${config.brand.positioning}"). Ask me about our ${config.facilities.length} fitness facilities, membership plans, founder ${config.about.founderName}, studio address, or how to join on WhatsApp!`,
       actions: [
         { label: 'Explore Facilities', type: 'section', target: 'facilities' },
         { label: 'View Our Plans', type: 'section', target: 'plans' },
@@ -241,7 +241,7 @@ function answerStudioQuestion(
 
   // 11. Friendly fallback grounded strictly in website info
   return {
-    text: `I can answer questions about our 10 fitness facilities (like Ladies Gym, Zumba, Yoga, Pilates, Diet Guidance), our 3 membership plans, founder ${config.about.founderName}, studio guidelines, and our Spine Road location.\n\nFor specific batch availability or membership details, our team can help you directly on WhatsApp (${config.contact.phoneDisplay}).`,
+    text: `I can answer questions about our ${config.facilities.length} fitness facilities (like Ladies Gym, Zumba, Yoga, Pilates, Diet Guidance), our ${config.plans.length} membership plans, founder ${config.about.founderName}, studio guidelines, and our Spine Road location.\n\nFor specific batch availability or membership details, our team can help you directly on WhatsApp (${config.contact.phoneDisplay}).`,
     actions: [
       { label: 'Ask on WhatsApp', type: 'whatsapp', target: whatsappGeneral },
       { label: 'Explore Facilities', type: 'section', target: 'facilities' },
@@ -265,7 +265,7 @@ export function StudioAssistant({ onNavigatePage, onNavigateSection }: StudioAss
     {
       id: 'welcome',
       sender: 'assistant',
-      text: `Hi there! I'm the ${config.brand.shortName} Assistant. Ask me anything about our 10 fitness facilities, membership plans, studio location, or founder ${config.about.founderName}.`,
+      text: `Hi there! I'm the ${config.brand.shortName} Assistant. Ask me anything about our ${config.facilities.length} fitness facilities, membership plans, studio location, or founder ${config.about.founderName}.`,
     },
   ]);
 
