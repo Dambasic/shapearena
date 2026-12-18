@@ -177,12 +177,12 @@ export function Footer({ onOpenAdmin, onNavigatePage, onNavigateSection }: Foote
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-neutral-400 sm:flex-row sm:text-left">
-          <p>
-            &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
-          </p>
-
-          <p>
+        <div className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-neutral-400">
+          <p className="leading-relaxed">
+            &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.{' '}
+            <span className="mx-1.5 text-neutral-600" aria-hidden="true">
+              |
+            </span>{' '}
             {credit.label}{' '}
             <a
               href={credit.agencyUrl}
