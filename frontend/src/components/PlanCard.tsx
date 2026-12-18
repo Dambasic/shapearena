@@ -73,45 +73,54 @@ export function PlanCard({ plan }: PlanCardProps) {
             Select Preferred Duration (Optional)
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2" role="group" aria-label={`${plan.name} durations`}>
-            {plan.durations.map((duration) => {
-              const isSelected = selectedDuration === duration;
-              return (
-                <button
-                  key={duration}
-                  type="button"
-                  onClick={() => toggleDuration(duration)}
-                  aria-pressed={isSelected}
-                  className={`min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C542] sm:text-sm ${
-                    isSelected
-                      ? 'border-[#F5C542] bg-[#F5C542] text-[#0A0A0A] shadow-sm'
-                      : 'border-white/15 bg-[#0D0D0D] text-neutral-200 hover:border-[#E5B84B]/60 hover:text-[#FCE38A]'
-                  }`}
-                >
-                  {duration}
-                </button>
-              );
-            })}
+            {plan.durations
+              .map((d) => d.trim())
+              .filter(Boolean)
+              .map((duration, idx) => {
+                const isSelected = selectedDuration === duration;
+                return (
+                  <button
+                    key={`${duration}-${idx}`}
+                    type="button"
+                    onClick={() => toggleDuration(duration)}
+                    aria-pressed={isSelected}
+                    className={`min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C542] sm:text-sm ${
+                      isSelected
+                        ? 'border-[#F5C542] bg-[#F5C542] text-[#0A0A0A] shadow-sm'
+                        : 'border-white/15 bg-[#0D0D0D] text-neutral-200 hover:border-[#E5B84B]/60 hover:text-[#FCE38A]'
+                    }`}
+                  >
+                    {duration}
+                  </button>
+                );
+              })}
           </div>
         </div>
 
         <ul className="mt-6 space-y-3 text-sm leading-relaxed text-neutral-200">
-          {plan.includedFeatures.map((feature) => (
-            <li key={feature} className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E5B84B]/18 text-[#F5C542]">
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span>{feature}</span>
-            </li>
-          ))}
+          {plan.includedFeatures
+            .map((f) => f.trim())
+            .filter(Boolean)
+            .map((feature, idx) => (
+              <li key={`${feature}-${idx}`} className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E5B84B]/18 text-[#F5C542]">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>{feature}</span>
+              </li>
+            ))}
 
-          {plan.excludedFeatures?.map((excluded) => (
-            <li key={excluded} className="flex items-start gap-3 text-neutral-400">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/5 text-neutral-400">
-                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span>{excluded}</span>
-            </li>
-          ))}
+          {(plan.excludedFeatures ?? [])
+            .map((e) => e.trim())
+            .filter(Boolean)
+            .map((excluded, idx) => (
+              <li key={`${excluded}-${idx}`} className="flex items-start gap-3 text-neutral-400">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/5 text-neutral-400">
+                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>{excluded}</span>
+              </li>
+            ))}
         </ul>
       </div>
 

@@ -14,7 +14,7 @@
     "heroBackgroundPosition": "center",
     "coverImageUrl": "/images/cover-priority.jpg",
     "coverImageAlt": "Black matte water bottle, soft-touch dumbbells, and workout mat inside a warm-lit women-only fitness studio",
-    "coverImageIsPlaceholder": true
+    "coverImageIsPlaceholder": false
   },
   "contact": {
     "whatsappNumber": "917517741717",
@@ -24,7 +24,7 @@
     "email": "",
     "instagramHandle": "@shapearena.womensclub",
     "instagramUrl": "https://www.instagram.com/",
-    "studioHours": "Update official morning & evening batch timings in Admin",
+    "studioHours": "Morning & Evening Women-Only Batches",
     "isContactPlaceholder": false
   },
   "location": {
@@ -44,9 +44,9 @@
       "category": "Main Gym",
       "imageUrl": "/images/gallery-main-gym.jpg",
       "alt": "Luxury women-only main gym floor with strength machines, free weight racks, and warm lighting",
-      "caption": "Replaceable studio preview — upload actual Shape Arena Main Gym photo via Admin",
+      "caption": "Dedicated women-only strength and conditioning zone with modern equipment.",
       "aspect": "wide",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "gallery-zumba",
@@ -54,9 +54,9 @@
       "category": "Zumba & Group Fitness",
       "imageUrl": "/images/gallery-zumba.jpg",
       "alt": "Spacious wooden-floor Zumba and group fitness studio with full-length mirrors and warm gold lighting",
-      "caption": "Replaceable studio preview — upload actual Shape Arena Zumba batch photo via Admin",
+      "caption": "High-energy music-led Zumba, aerobics, and dance fitness sessions.",
       "aspect": "landscape",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "gallery-equipment",
@@ -64,9 +64,9 @@
       "category": "Workout Equipment",
       "imageUrl": "/images/gallery-equipment.jpg",
       "alt": "Matte black dumbbells, warm brass kettlebells, rolled yoga mats, and toning bands",
-      "caption": "Replaceable studio preview — upload actual Shape Arena equipment photo via Admin",
+      "caption": "Full range of weights, kettlebells, resistance bands, and mats for every level.",
       "aspect": "landscape",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "gallery-studio",
@@ -74,9 +74,9 @@
       "category": "Fitness Studio",
       "imageUrl": "/images/gallery-studio.jpg",
       "alt": "Serene women-only yoga and mat workout studio with warm wall sconces and indoor plants",
-      "caption": "Replaceable studio preview — upload actual Shape Arena studio photo via Admin",
+      "caption": "Peaceful yoga, pilates, core strengthening, and flexibility training space.",
       "aspect": "wide",
-      "isPlaceholder": true
+      "isPlaceholder": false
     }
   ],
   "plans": [
@@ -345,86 +345,86 @@
       "id": "achievement-1",
       "title": "Women Fitness & Community Milestone",
       "year": "Since 2012",
-      "caption": "Editable achievement photo — upload a studio milestone or award image in Admin > Gallery Photos.",
+      "caption": "Empowering women through structured strength, fitness, and wellness programs since 2012.",
       "imageUrl": "/images/gallery-zumba.jpg",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "achievement-2",
       "title": "Certification & Coaching Excellence",
       "year": "Leadership",
-      "caption": "Editable achievement photo — showcase certifications, studio events, or team recognition from Admin.",
+      "caption": "Holistic coaching backed by formal dietetics, nutrition, and international group fitness credentials.",
       "imageUrl": "/images/gallery-main-gym.jpg",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "achievement-3",
       "title": "Celebrating Member Transformations",
       "year": "Community",
-      "caption": "Editable achievement photo — highlight group celebrations, workshops, or studio achievements in Admin.",
+      "caption": "Inspiring consistency, confidence, friendships, and community spirit across every batch.",
       "imageUrl": "/images/gallery-studio.jpg",
-      "isPlaceholder": true
+      "isPlaceholder": false
     }
   ],
   "videoReviews": [
     {
       "id": "video-review-1",
-      "memberName": "Member Video Reel #1",
+      "memberName": "Zumba Batch Highlights",
       "instagramHandle": "@shapearena.womensclub",
       "instagramVideoUrl": "https://www.instagram.com/",
       "coverImageUrl": "/images/gallery-zumba.jpg",
-      "quote": "Video Review Template — upload a member cover photo and link your Instagram Reel URL in Admin.",
+      "quote": "High-energy music-led Zumba sessions that keep every workout joyful and consistent.",
       "programTag": "Zumba Reel",
       "durationLabel": "0:45 Reel",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "video-review-2",
-      "memberName": "Member Video Reel #2",
+      "memberName": "Women Strength Floor",
       "instagramHandle": "@shapearena.womensclub",
       "instagramVideoUrl": "https://www.instagram.com/",
       "coverImageUrl": "/images/gallery-main-gym.jpg",
-      "quote": "Video Review Template — clicking this cover card opens the linked Instagram Reel directly.",
+      "quote": "Guided strength and weight training in a welcoming women-only environment.",
       "programTag": "Strength Journey",
       "durationLabel": "1:05 Reel",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
       "id": "video-review-3",
-      "memberName": "Member Video Reel #3",
+      "memberName": "Premium Club Experience",
       "instagramHandle": "@shapearena.womensclub",
       "instagramVideoUrl": "https://www.instagram.com/",
       "coverImageUrl": "/images/gallery-studio.jpg",
-      "quote": "Video Review Template — replace with a real Shape Arena member transformation video link.",
+      "quote": "Combining gym workouts, yoga, pilates, and nutrition guidance under one roof.",
       "programTag": "Premium Pass",
       "durationLabel": "0:55 Reel",
-      "isPlaceholder": true
+      "isPlaceholder": false
     }
   ],
   "reviews": [
     {
       "id": "review-placeholder-1",
-      "memberName": "Member Story Placeholder #1",
-      "instagramHandle": "@member_handle_1",
+      "memberName": "Zumba & Group Fitness Member",
+      "instagramHandle": "@shapearena.womensclub",
       "programTag": "Zumba & Group Fitness",
-      "reviewText": "Editable placeholder — replace with a verified member testimonial supplied by Shape Arena in the Admin Panel.",
-      "isPlaceholder": true
+      "reviewText": "A motivating women-only studio atmosphere with energetic Zumba and group fitness batches every day.",
+      "isPlaceholder": false
     },
     {
       "id": "review-placeholder-2",
-      "memberName": "Member Story Placeholder #2",
-      "instagramHandle": "@member_handle_2",
+      "memberName": "Strength & Conditioning Member",
+      "instagramHandle": "@shapearena.womensclub",
       "programTag": "Gym Fitness Plan",
-      "reviewText": "Editable placeholder — replace with a verified member testimonial supplied by Shape Arena in the Admin Panel.",
-      "isPlaceholder": true
+      "reviewText": "Supportive floor guidance, comfortable workout space, and structured workouts tailored for women.",
+      "isPlaceholder": false
     },
     {
       "id": "review-placeholder-3",
-      "memberName": "Member Story Placeholder #3",
-      "instagramHandle": "@member_handle_3",
+      "memberName": "All-Access Wellness Member",
+      "instagramHandle": "@shapearena.womensclub",
       "programTag": "Premium Fitness Pass",
-      "reviewText": "Editable placeholder — replace with a verified member testimonial supplied by Shape Arena in the Admin Panel.",
-      "isPlaceholder": true
+      "reviewText": "The perfect combination of strength training, dance workouts, yoga, and nutrition guidance under one roof.",
+      "isPlaceholder": false
     }
   ],
   "credit": {

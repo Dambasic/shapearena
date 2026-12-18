@@ -88,11 +88,6 @@ export function ReviewsSection() {
 
                     {/* Bottom overlay caption */}
                     <div className="absolute inset-x-5 bottom-5 text-white">
-                      {video.isPlaceholder && (
-                        <span className="mb-2 inline-block rounded bg-[#F5C542]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#FCE38A]">
-                          Editable Video Template
-                        </span>
-                      )}
                       <p className="text-sm leading-relaxed text-neutral-100 line-clamp-2">
                         &ldquo;{video.quote}&rdquo;
                       </p>
@@ -119,11 +114,7 @@ export function ReviewsSection() {
           {config.reviews.map((review) => (
             <article
               key={review.id}
-              className={`flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
-                review.isPlaceholder
-                  ? 'border border-dashed border-[#C8922B]/55 bg-white/80'
-                  : 'border border-[#E5D9C3] bg-white shadow-[0_12px_36px_rgba(10,10,10,0.06)]'
-              }`}
+              className="flex flex-col justify-between rounded-2xl border border-[#E5D9C3] bg-white p-6 shadow-[0_12px_36px_rgba(10,10,10,0.06)] sm:p-7"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
@@ -137,12 +128,6 @@ export function ReviewsSection() {
                     </span>
                   )}
                 </div>
-
-                {review.isPlaceholder && (
-                  <p className="mt-4 inline-block rounded bg-[#0A0A0A]/5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8A5E0B]">
-                    Editable Review Placeholder
-                  </p>
-                )}
 
                 <blockquote className="mt-4 text-sm leading-relaxed text-neutral-700 sm:text-base">
                   &ldquo;{review.reviewText}&rdquo;

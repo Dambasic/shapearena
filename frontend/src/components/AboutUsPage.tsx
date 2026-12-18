@@ -20,39 +20,6 @@ import {
 import { type AchievementItem, buildWhatsAppUrl } from '../config/siteConfig';
 import { useSiteConfig } from '../context/SiteConfigContext';
 
-const FACILITY_SUMMARY = [
-  {
-    name: 'Premium Ladies Gym',
-    description:
-      'A dedicated workout space for women to improve strength, endurance and overall fitness.',
-  },
-  {
-    name: 'Zumba & Dance Fitness',
-    description: 'Enjoy energetic, music-based workouts that make staying active fun.',
-  },
-  {
-    name: 'Functional Training',
-    description: 'Improve everyday movement, coordination, balance and strength.',
-  },
-  {
-    name: 'Weight Training',
-    description: 'Build muscular strength and improve overall physical fitness.',
-  },
-  {
-    name: 'Personal Training',
-    description: 'Receive individualised workout guidance based on your fitness goals.',
-  },
-  {
-    name: 'Pilates',
-    description: 'Focus on core strength, posture, flexibility and controlled movement.',
-  },
-  {
-    name: 'Diet Guidance',
-    description:
-      'Get general nutrition and healthy lifestyle guidance to complement your fitness journey.',
-  },
-] as const;
-
 interface AboutUsPageProps {
   onNavigateToFacilities: () => void;
   onNavigateToSection: (sectionId: string) => void;
@@ -179,7 +146,8 @@ export function AboutUsPage({
               dedicated to helping women become stronger, healthier, more confident and independent.
             </p>
             <p>
-              Founded in 2012 by <strong className="text-white">{about.founderName}</strong>, Shape
+              Founded in {about.foundedYear} by{' '}
+              <strong className="text-white">{about.founderName}</strong>, Shape
               Arena began with a simple yet powerful vision: to make fitness an empowering part of
               every woman&apos;s life.
             </p>
@@ -204,19 +172,19 @@ export function AboutUsPage({
               Our Story Timeline
             </p>
             <h2 className="font-display mt-2 text-3xl font-bold text-[#0A0A0A] sm:text-4xl">
-              From a 2012 Vision to a Thriving Women&apos;s Community
+              From a {about.foundedYear} Vision to a Thriving Women&apos;s Community
             </h2>
           </div>
 
           {/* Vertical Timeline Spine */}
           <div className="relative mt-14 space-y-12 pl-8 sm:pl-12 before:absolute before:bottom-6 before:left-3 before:top-3 before:w-[2px] before:bg-gradient-to-b before:from-[#E5B84B] before:via-[#C8922B]/60 before:to-[#E5B84B]/20 sm:before:left-5">
-            {/* CHAPTER 1: 2012 OUR JOURNEY */}
+            {/* CHAPTER 1: OUR JOURNEY */}
             <article className="relative">
               <span
                 className="absolute -left-8 top-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#E5B84B] bg-[#141414] text-[11px] font-bold text-[#FCE38A] shadow-md sm:-left-12 sm:h-10 sm:w-10 sm:text-xs"
                 aria-hidden="true"
               >
-                2012
+                {about.foundedYear}
               </span>
 
               <div className="rounded-3xl border border-[#E5D9C3] bg-white p-6 shadow-[0_12px_36px_rgba(10,10,10,0.06)] sm:p-8">
@@ -228,8 +196,8 @@ export function AboutUsPage({
                 </h3>
                 <div className="mt-4 space-y-3 text-sm leading-relaxed text-neutral-700 sm:text-base">
                   <p>
-                    What started as a passion for women&apos;s fitness in 2012 has grown into a
-                    community built on dedication, transformation and empowerment.
+                    What started as a passion for women&apos;s fitness in {about.foundedYear} has
+                    grown into a community built on dedication, transformation and empowerment.
                   </p>
                   <p>
                     We believe every woman deserves a comfortable and motivating environment where
@@ -296,15 +264,18 @@ export function AboutUsPage({
                         Professional Qualifications
                       </h4>
                       <ul className="mt-3.5 space-y-3 text-sm leading-relaxed text-neutral-200">
-                        {about.qualifications.map((qual) => (
-                          <li key={qual} className="flex items-start gap-3">
-                            <CheckCircle2
-                              className="mt-0.5 h-5 w-5 shrink-0 text-[#F5C542]"
-                              aria-hidden="true"
-                            />
-                            <span>{qual}</span>
-                          </li>
-                        ))}
+                        {about.qualifications
+                          .map((q) => q.trim())
+                          .filter(Boolean)
+                          .map((qual, idx) => (
+                            <li key={`${qual}-${idx}`} className="flex items-start gap-3">
+                              <CheckCircle2
+                                className="mt-0.5 h-5 w-5 shrink-0 text-[#F5C542]"
+                                aria-hidden="true"
+                              />
+                              <span>{qual}</span>
+                            </li>
+                          ))}
                       </ul>
                     </div>
 
@@ -414,15 +385,15 @@ export function AboutUsPage({
                     onClick={onNavigateToFacilities}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#141414] px-5 py-2.5 text-xs font-bold text-[#FCE38A] transition-colors hover:bg-[#242424] sm:text-sm"
                   >
-                    <span>View All 10 Facilities</span>
+                    <span>View All {config.facilities.length} Facilities</span>
                     <ArrowRight className="h-4 w-4 text-[#F5C542]" aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {FACILITY_SUMMARY.map((item) => (
+                  {config.facilities.map((item) => (
                     <div
-                      key={item.name}
+                      key={item.id}
                       className="rounded-2xl border border-[#EDE3D0] bg-[#FAF7F0] p-4"
                     >
                       <h4 className="font-display text-lg font-bold text-[#0A0A0A]">{item.name}</h4>
@@ -453,18 +424,21 @@ export function AboutUsPage({
                 </h3>
 
                 <ul className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {about.whyChoosePoints.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-3 rounded-xl border border-[#F0E7D6] bg-[#FAF7F0] p-3.5 text-sm font-medium text-[#141414]"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#A47212]"
-                        aria-hidden="true"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
+                  {about.whyChoosePoints
+                    .map((p) => p.trim())
+                    .filter(Boolean)
+                    .map((point, idx) => (
+                      <li
+                        key={`${point}-${idx}`}
+                        className="flex items-start gap-3 rounded-xl border border-[#F0E7D6] bg-[#FAF7F0] p-3.5 text-sm font-medium text-[#141414]"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-5 w-5 shrink-0 text-[#A47212]"
+                          aria-hidden="true"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
                 </ul>
               </div>
             </article>
@@ -541,11 +515,6 @@ export function AboutUsPage({
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-200">
                         {item.caption}
                       </p>
-                      {item.isPlaceholder && (
-                        <p className="mt-1.5 text-[11px] font-medium text-[#E5B84B]">
-                          Editable in Admin Panel → Gallery Photos
-                        </p>
-                      )}
                     </figcaption>
                   </button>
                 </figure>
@@ -553,8 +522,7 @@ export function AboutUsPage({
             </div>
           ) : (
             <div className="mt-10 rounded-2xl border border-dashed border-[#C8922B]/50 bg-white/70 p-8 text-center text-sm text-neutral-700">
-              No achievement photos added yet. Upload photos inside Admin Panel → Gallery Photos →
-              Our Achievements.
+              Studio achievement highlights and memories will appear here soon.
             </div>
           )}
         </div>

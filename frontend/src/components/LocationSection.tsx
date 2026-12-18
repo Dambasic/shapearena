@@ -41,19 +41,15 @@ export function LocationSection() {
               </h3>
 
               <address className="mt-3 space-y-1 text-base not-italic leading-relaxed text-neutral-700">
-                {location.addressLines.map((line, i) => (
-                  <p key={`${line}-${i}`}>{line}</p>
-                ))}
+                {location.addressLines
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .map((line, i) => (
+                    <p key={`${line}-${i}`}>{line}</p>
+                  ))}
               </address>
 
               <p className="mt-3 text-sm text-neutral-600">{location.landmarkNote}</p>
-
-              {location.isLocationPlaceholder && (
-                <p className="mt-4 rounded-xl border border-dashed border-[#C8922B]/60 bg-[#FAF4E4] px-3.5 py-2.5 text-xs font-medium text-[#7B5208]">
-                  Location Placeholder: Update address and Google Maps URLs inside the Admin Panel
-                  before launch.
-                </p>
-              )}
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
@@ -95,11 +91,11 @@ export function LocationSection() {
                   <MapPin className="h-7 w-7" aria-hidden="true" />
                 </span>
                 <p className="font-display mt-4 text-xl font-bold text-[#FCE38A]">
-                  Google Maps Embed Ready
+                  Find Us in Sant Nagar, Spine Road
                 </p>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-300">
-                  No street address or random gym location has been invented. Add the official
-                  Google Maps Embed URL in the Admin Panel to display the live interactive map here.
+                  Use the Get Directions button to open our studio location directly in Google
+                  Maps.
                 </p>
               </div>
             )}

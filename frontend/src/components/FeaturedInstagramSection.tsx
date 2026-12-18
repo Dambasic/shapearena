@@ -59,12 +59,6 @@ export function FeaturedInstagramSection() {
                 <span>Discover Shape Arena on Instagram</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
-
-              {config.media.coverImageIsPlaceholder && (
-                <span className="text-xs font-medium text-[#E5B84B]/90">
-                  Cover image replaceable in Admin Panel
-                </span>
-              )}
             </div>
           </div>
         </div>

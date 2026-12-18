@@ -45,11 +45,6 @@ export function ContactSection() {
                 Reach out to our women-led studio team for batch availability, trial studio visits,
                 and membership guidance.
               </p>
-              {contact.isContactPlaceholder && (
-                <p className="mt-3 inline-block rounded-lg border border-[#E5B84B]/35 bg-[#E5B84B]/10 px-3 py-1.5 text-xs font-medium text-[#FCE38A]">
-                  Placeholder contact info — update official details in Admin Panel
-                </p>
-              )}
             </div>
 
             <dl className="space-y-5 border-t border-white/10 pt-5 text-sm">

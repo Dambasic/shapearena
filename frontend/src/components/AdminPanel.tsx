@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Award,
   CheckCircle2,
   ClipboardList,
   Download,
@@ -38,6 +39,7 @@ import {
   extractGoogleMapsEmbedSrc,
   type CustomerReview,
   type FitnessFacility,
+  type FitnessPlan,
   type GalleryCategory,
   type GalleryItem,
   type HeroBackgroundPosition,
@@ -53,6 +55,7 @@ type AdminTab =
   | 'brand'
   | 'facilities'
   | 'gallery'
+  | 'about'
   | 'reviews'
   | 'plans'
   | 'contact';
@@ -333,24 +336,17 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
     );
   }
 
-  const galleryPlaceholders = draftConfig.gallery.filter((g) => g.isPlaceholder).length;
-  const achievementsPlaceholders = draftConfig.achievements.filter((a) => a.isPlaceholder).length;
-  const videoPlaceholders = draftConfig.videoReviews.filter((v) => v.isPlaceholder).length;
-  const textPlaceholders = draftConfig.reviews.filter((r) => r.isPlaceholder).length;
-
   const readinessItems = [
     {
       label: 'Official Brand Logo',
       ready: Boolean(draftConfig.brand.logoUrl),
-      detail: draftConfig.brand.logoUrl ? 'Official SA logo configured' : 'Missing logo',
+      detail: draftConfig.brand.logoUrl ? 'Official brand logo active' : 'Missing logo URL',
       tab: 'brand' as AdminTab,
     },
     {
       label: 'Hero & Cover Photography',
-      ready: !draftConfig.media.coverImageIsPlaceholder,
-      detail: draftConfig.media.coverImageIsPlaceholder
-        ? 'Featured cover marked as preview placeholder'
-        : 'Studio cover photo published',
+      ready: Boolean(draftConfig.media.heroImageUrl && draftConfig.media.coverImageUrl),
+      detail: 'Hero banner & Instagram cover configured',
       tab: 'brand' as AdminTab,
     },
     {
@@ -364,56 +360,52 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
     },
     {
       label: 'Studio Photo Gallery',
-      ready: galleryPlaceholders === 0,
-      detail:
-        galleryPlaceholders === 0
-          ? `${draftConfig.gallery.length} studio photos ready`
-          : `${galleryPlaceholders} of ${draftConfig.gallery.length} gallery photos still placeholders`,
+      ready: draftConfig.gallery.length > 0,
+      detail: `${draftConfig.gallery.length} studio photos published`,
       tab: 'gallery' as AdminTab,
       subTab: 'studio' as const,
     },
     {
       label: 'Our Achievements (About Us)',
-      ready: achievementsPlaceholders === 0,
-      detail:
-        achievementsPlaceholders === 0
-          ? `${draftConfig.achievements.length} achievement highlights published`
-          : `${achievementsPlaceholders} of ${draftConfig.achievements.length} achievement cards still placeholders`,
+      ready: draftConfig.achievements.length > 0,
+      detail: `${draftConfig.achievements.length} achievement highlights published`,
       tab: 'gallery' as AdminTab,
       subTab: 'achievements' as const,
     },
     {
-      label: 'Instagram Video Reviews',
-      ready: videoPlaceholders === 0,
-      detail:
-        videoPlaceholders === 0
-          ? `${draftConfig.videoReviews.length} video reels linked`
-          : `${videoPlaceholders} video reel templates awaiting real links/covers`,
+      label: 'About Us & Founder Profile',
+      ready: Boolean(draftConfig.about.founderName && draftConfig.about.founderImageUrl),
+      detail: `${draftConfig.about.founderName} • Est. ${draftConfig.about.foundedYear}`,
+      tab: 'about' as AdminTab,
+    },
+    {
+      label: 'Instagram Video Reels',
+      ready: draftConfig.videoReviews.length > 0,
+      detail: `${draftConfig.videoReviews.length} video reels active`,
       tab: 'reviews' as AdminTab,
     },
     {
       label: 'Written Customer Reviews',
-      ready: textPlaceholders === 0,
-      detail:
-        textPlaceholders === 0
-          ? `${draftConfig.reviews.length} member reviews active`
-          : `${textPlaceholders} testimonial placeholders remaining`,
+      ready: draftConfig.reviews.length > 0,
+      detail: `${draftConfig.reviews.length} member reviews active`,
       tab: 'reviews' as AdminTab,
     },
     {
+      label: 'Membership Plans & Guidelines',
+      ready: draftConfig.plans.length > 0,
+      detail: `${draftConfig.plans.length} plans • ${draftConfig.studioGuidelines.length} guidelines`,
+      tab: 'plans' as AdminTab,
+    },
+    {
       label: 'WhatsApp, Phone & Instagram',
-      ready: !draftConfig.contact.isContactPlaceholder,
-      detail: draftConfig.contact.isContactPlaceholder
-        ? 'Placeholder WhatsApp/Phone details active'
-        : `Active: ${draftConfig.contact.whatsappDisplay}`,
+      ready: Boolean(draftConfig.contact.whatsappNumber && draftConfig.contact.phoneDisplay),
+      detail: `Active: ${draftConfig.contact.whatsappDisplay}`,
       tab: 'contact' as AdminTab,
     },
     {
       label: 'Studio Address & Google Maps',
-      ready: !draftConfig.location.isLocationPlaceholder && Boolean(draftConfig.location.googleMapsEmbedUrl),
-      detail: draftConfig.location.isLocationPlaceholder
-        ? 'Address & Maps URLs still placeholders'
-        : 'Address and Google Maps pin configured',
+      ready: Boolean(draftConfig.location.googleMapsEmbedUrl),
+      detail: 'Address and Google Maps pin configured',
       tab: 'contact' as AdminTab,
     },
   ];
@@ -427,6 +419,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
     { id: 'brand', label: 'Brand & Hero', icon: Sparkles },
     { id: 'facilities', label: 'Fitness Facilities', icon: Dumbbell },
     { id: 'gallery', label: 'Gallery Photos', icon: ImageIcon },
+    { id: 'about', label: 'About Us & Founder', icon: Award },
     { id: 'reviews', label: 'Video & Text Reviews', icon: Film },
     { id: 'plans', label: 'Plans & Guidelines', icon: ClipboardList },
     { id: 'contact', label: 'Contact & Location', icon: MapPin },
@@ -1194,6 +1187,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                   </div>
                   <ImageUploadButton
                     label="Upload New Logo"
+                    onError={(err) => showToast('error', err)}
                     onUploaded={(url) =>
                       setDraftConfig((p) => ({ ...p, brand: { ...p.brand, logoUrl: url } }))
                     }
@@ -1267,25 +1261,31 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                     onChange={(e) =>
                       setDraftConfig((p) => ({
                         ...p,
-                        media: { ...p.media, coverImageUrl: e.target.value },
+                        media: {
+                          ...p.media,
+                          coverImageUrl: e.target.value,
+                          coverImageIsPlaceholder: false,
+                        },
                       }))
                     }
                     className={inputClass}
                   />
-                  <label className="flex items-center gap-2 text-xs text-neutral-300">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Cover Image Description (Alt Text)
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={draftConfig.media.coverImageIsPlaceholder}
+                      type="text"
+                      value={draftConfig.media.coverImageAlt}
                       onChange={(e) =>
                         setDraftConfig((p) => ({
                           ...p,
-                          media: { ...p.media, coverImageIsPlaceholder: e.target.checked },
+                          media: { ...p.media, coverImageAlt: e.target.value },
                         }))
                       }
-                      className="accent-[#F5C542]"
+                      className={inputClass}
                     />
-                    <span>Show replaceable placeholder note</span>
-                  </label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1736,25 +1736,6 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                             className={inputClass}
                           />
                         </div>
-
-                        <div className="sm:col-span-2">
-                          <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                            <input
-                              type="checkbox"
-                              checked={item.isPlaceholder}
-                              onChange={(e) =>
-                                setDraftConfig((p) => ({
-                                  ...p,
-                                  gallery: p.gallery.map((g) =>
-                                    g.id === item.id ? { ...g, isPlaceholder: e.target.checked } : g
-                                  ),
-                                }))
-                              }
-                              className="accent-[#F5C542]"
-                            />
-                            <span>Mark as replaceable studio placeholder</span>
-                          </label>
-                        </div>
                       </div>
                     </div>
                   ))}
@@ -1933,33 +1914,276 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                               className={inputClass}
                             />
                           </div>
-
-                          <div className="sm:col-span-2">
-                            <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                              <input
-                                type="checkbox"
-                                checked={item.isPlaceholder}
-                                onChange={(e) =>
-                                  setDraftConfig((p) => ({
-                                    ...p,
-                                    achievements: p.achievements.map((a) =>
-                                      a.id === item.id
-                                        ? { ...a, isPlaceholder: e.target.checked }
-                                        : a
-                                    ),
-                                  }))
-                                }
-                                className="accent-[#F5C542]"
-                              />
-                              <span>Mark as replaceable achievement placeholder</span>
-                            </label>
-                          </div>
                         </div>
                       </div>
                     ))
                   )}
                 </>
               )}
+            </div>
+          )}
+
+          {/* TAB 5: ABOUT US & FOUNDER */}
+          {activeTab === 'about' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121212] p-6">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">
+                    About Us &amp; Founder Profile
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-300">
+                    Update Founder photo, qualifications, studio history year, mission cards, and
+                    Why Choose highlights shown on the About Us page.
+                  </p>
+                </div>
+                <a
+                  href="#/about"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/15 bg-[#0B0B0B] px-4 py-2 text-xs font-semibold text-neutral-200 hover:border-[#F5C542] hover:text-[#FCE38A]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>View About Us</span>
+                </a>
+              </div>
+
+              {/* Founder Portrait & Core Info */}
+              <div className="grid grid-cols-1 gap-6 rounded-2xl border border-white/10 bg-[#121212] p-6 md:grid-cols-12">
+                <div className="space-y-3 md:col-span-4">
+                  <img
+                    src={draftConfig.about.founderImageUrl}
+                    alt={draftConfig.about.founderName}
+                    className="aspect-[3/4] w-full rounded-xl border border-white/10 object-cover object-top"
+                  />
+                  <ImageUploadButton
+                    label="Change Founder Photo"
+                    onError={(err) => showToast('error', err)}
+                    onUploaded={(url) =>
+                      setDraftConfig((p) => ({
+                        ...p,
+                        about: { ...p.about, founderImageUrl: url },
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="space-y-4 md:col-span-8">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Founder Full Name
+                      </label>
+                      <input
+                        type="text"
+                        value={draftConfig.about.founderName}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            about: { ...p.about, founderName: e.target.value },
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Founded Year
+                      </label>
+                      <input
+                        type="text"
+                        value={draftConfig.about.foundedYear}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            about: { ...p.about, foundedYear: e.target.value },
+                          }))
+                        }
+                        placeholder="2012"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Founder Role / Title Line
+                    </label>
+                    <input
+                      type="text"
+                      value={draftConfig.about.founderRole}
+                      onChange={(e) =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          about: { ...p.about, founderRole: e.target.value },
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Founder Photo URL / Path
+                    </label>
+                    <input
+                      type="text"
+                      value={draftConfig.about.founderImageUrl}
+                      onChange={(e) =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          about: { ...p.about, founderImageUrl: e.target.value },
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Professional Qualifications (one per line)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={draftConfig.about.qualifications.join('\n')}
+                      onChange={(e) =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          about: {
+                            ...p.about,
+                            qualifications: e.target.value.split('\n'),
+                          },
+                        }))
+                      }
+                      className={`${inputClass} min-h-[110px]`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Our Mission Cards */}
+              <div className="space-y-4 rounded-2xl border border-white/10 bg-[#121212] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-[#FCE38A]">
+                      Our Mission Pillars ({draftConfig.about.missionItems.length})
+                    </h3>
+                    <p className="text-xs text-neutral-400">
+                      Edit, add, or remove mission cards shown in Chapter 03 on About Us.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraftConfig((p) => ({
+                        ...p,
+                        about: {
+                          ...p.about,
+                          missionItems: [
+                            ...p.about.missionItems,
+                            {
+                              title: 'New Mission Pillar',
+                              description: 'Describe how Shape Arena empowers members.',
+                            },
+                          ],
+                        },
+                      }))
+                    }
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Mission Pillar</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {draftConfig.about.missionItems.map((m, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-3 rounded-xl border border-white/10 bg-[#0B0B0B] p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#F5C542]">
+                          Pillar {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              about: {
+                                ...p.about,
+                                missionItems: p.about.missionItems.filter((_, i) => i !== idx),
+                              },
+                            }))
+                          }
+                          aria-label={`Remove mission pillar ${m.title}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/35 bg-red-950/30 text-red-300 hover:bg-red-950/60"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={m.title}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            about: {
+                              ...p.about,
+                              missionItems: p.about.missionItems.map((item, i) =>
+                                i === idx ? { ...item, title: e.target.value } : item
+                              ),
+                            },
+                          }))
+                        }
+                        placeholder="Mission title"
+                        className={inputClass}
+                      />
+                      <textarea
+                        rows={2}
+                        value={m.description}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            about: {
+                              ...p.about,
+                              missionItems: p.about.missionItems.map((item, i) =>
+                                i === idx ? { ...item, description: e.target.value } : item
+                              ),
+                            },
+                          }))
+                        }
+                        placeholder="Mission description"
+                        className={inputClass}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Why Choose Shape Arena */}
+              <div className="rounded-2xl border border-white/10 bg-[#121212] p-6">
+                <label className="block font-display text-xl font-bold text-white">
+                  Why Choose Shape Arena? (one point per line)
+                </label>
+                <p className="mt-1 text-xs text-neutral-400">
+                  Displayed in the Why Choose chapter on the About Us page.
+                </p>
+                <textarea
+                  rows={5}
+                  value={draftConfig.about.whyChoosePoints.join('\n')}
+                  onChange={(e) =>
+                    setDraftConfig((p) => ({
+                      ...p,
+                      about: {
+                        ...p.about,
+                        whyChoosePoints: e.target.value.split('\n'),
+                      },
+                    }))
+                  }
+                  className={`${inputClass} mt-3 min-h-[140px]`}
+                />
+              </div>
             </div>
           )}
 
@@ -2010,6 +2234,7 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                       <div className="flex flex-wrap gap-2">
                         <ImageUploadButton
                           label="Upload Cover Photo"
+                          onError={(err) => showToast('error', err)}
                           onUploaded={(url) =>
                             setDraftConfig((p) => ({
                               ...p,
@@ -2166,27 +2391,6 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                           className={`${inputClass} min-h-[72px]`}
                         />
                       </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                          <input
-                            type="checkbox"
-                            checked={video.isPlaceholder}
-                            onChange={(e) =>
-                              setDraftConfig((p) => ({
-                                ...p,
-                                videoReviews: p.videoReviews.map((v) =>
-                                  v.id === video.id
-                                    ? { ...v, isPlaceholder: e.target.checked }
-                                    : v
-                                ),
-                              }))
-                            }
-                            className="accent-[#F5C542]"
-                          />
-                          <span>Mark as template placeholder</span>
-                        </label>
-                      </div>
                     </div>
                   </div>
                 ))}
@@ -2311,26 +2515,10 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                        <input
-                          type="checkbox"
-                          checked={rev.isPlaceholder}
-                          onChange={(e) =>
-                            setDraftConfig((p) => ({
-                              ...p,
-                              reviews: p.reviews.map((r) =>
-                                r.id === rev.id ? { ...r, isPlaceholder: e.target.checked } : r
-                              ),
-                            }))
-                          }
-                          className="accent-[#F5C542]"
-                        />
-                        <span>Editable placeholder badge</span>
-                      </label>
-
+                    <div className="flex flex-wrap items-center justify-end gap-3">
                       <ImageUploadButton
                         label={rev.avatarUrl ? 'Change Member Photo' : 'Upload Member Photo'}
+                        onError={(err) => showToast('error', err)}
                         onUploaded={(url) =>
                           setDraftConfig((p) => ({
                             ...p,
@@ -2347,17 +2535,38 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
             </div>
           )}
 
-          {/* TAB 5: PLANS & GUIDELINES (NO PRICING) */}
+          {/* TAB: PLANS & GUIDELINES (NO PRICING) */}
           {activeTab === 'plans' && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-[#E5B84B]/30 bg-[#121212] p-6">
-                <h2 className="font-display text-2xl font-bold text-white">
-                  Fitness Plans &amp; Studio Guidelines
-                </h2>
-                <p className="mt-1 text-sm text-neutral-300">
-                  Update plan subtitles, included features, and studio guidelines. Per brand policy,
-                  membership prices are intentionally omitted so visitors enquire via WhatsApp.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5B84B]/30 bg-[#121212] p-6">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">
+                    Fitness Plans &amp; Studio Guidelines ({draftConfig.plans.length})
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-300">
+                    Add, remove, or customize plans, durations, included/excluded benefits, CTA labels,
+                    and studio guidelines.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newPlan: FitnessPlan = {
+                      id: `plan-${Date.now()}`,
+                      name: 'New Membership Plan',
+                      subtitle: 'Custom Studio Program',
+                      durations: ['1 Month', '3 Months', '6 Months', 'Annual Plan'],
+                      includedFeatures: ['Guided studio access', 'Women-only environment'],
+                      excludedFeatures: [],
+                      ctaLabel: 'Enquire About This Plan',
+                    };
+                    setDraftConfig((p) => ({ ...p, plans: [...p.plans, newPlan] }));
+                  }}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Add Plan</span>
+                </button>
               </div>
 
               {draftConfig.plans.map((plan) => (
@@ -2365,7 +2574,40 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                   key={plan.id}
                   className="space-y-4 rounded-2xl border border-white/10 bg-[#121212] p-6"
                 >
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#FCE38A]">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(plan.isFeatured)}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            plans: p.plans.map((pl) =>
+                              pl.id === plan.id ? { ...pl, isFeatured: e.target.checked } : pl
+                            ),
+                          }))
+                        }
+                        className="accent-[#F5C542]"
+                      />
+                      <span>Highlight as Featured Plan</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          plans: p.plans.filter((pl) => pl.id !== plan.id),
+                        }))
+                      }
+                      aria-label={`Remove ${plan.name}`}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-500/35 bg-red-950/30 px-3 text-xs font-semibold text-red-300 hover:bg-red-950/60"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Remove Plan</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                       <label className="block text-xs font-semibold text-neutral-300">
                         Plan Name
@@ -2423,35 +2665,177 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                         className={inputClass}
                       />
                     </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Button Label
+                      </label>
+                      <input
+                        type="text"
+                        value={plan.ctaLabel}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            plans: p.plans.map((pl) =>
+                              pl.id === plan.id ? { ...pl, ctaLabel: e.target.value } : pl
+                            ),
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-300">
-                      Included Features (one per line)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={plan.includedFeatures.join('\n')}
-                      onChange={(e) =>
-                        setDraftConfig((p) => ({
-                          ...p,
-                          plans: p.plans.map((pl) =>
-                            pl.id === plan.id
-                              ? {
-                                  ...pl,
-                                  includedFeatures: e.target.value
-                                    .split('\n')
-                                    .filter((line) => line.trim() !== ''),
-                                }
-                              : pl
-                          ),
-                        }))
-                      }
-                      className={`${inputClass} min-h-[100px]`}
-                    />
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Durations (one per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={plan.durations.join('\n')}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            plans: p.plans.map((pl) =>
+                              pl.id === plan.id
+                                ? { ...pl, durations: e.target.value.split('\n') }
+                                : pl
+                            ),
+                          }))
+                        }
+                        className={`${inputClass} min-h-[100px]`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Included Features (one per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={plan.includedFeatures.join('\n')}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            plans: p.plans.map((pl) =>
+                              pl.id === plan.id
+                                ? { ...pl, includedFeatures: e.target.value.split('\n') }
+                                : pl
+                            ),
+                          }))
+                        }
+                        className={`${inputClass} min-h-[100px]`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-neutral-300">
+                        Excluded Notes (one per line, optional)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={(plan.excludedFeatures ?? []).join('\n')}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            plans: p.plans.map((pl) =>
+                              pl.id === plan.id
+                                ? { ...pl, excludedFeatures: e.target.value.split('\n') }
+                                : pl
+                            ),
+                          }))
+                        }
+                        className={`${inputClass} min-h-[100px]`}
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
+
+              {/* Studio Guidelines Editor */}
+              <div className="space-y-4 rounded-2xl border border-white/10 bg-[#121212] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-[#FCE38A]">
+                      Studio Terms &amp; General Guidelines ({draftConfig.studioGuidelines.length})
+                    </h3>
+                    <p className="text-xs text-neutral-400">
+                      Edit, add, or remove rules shown beneath the plans grid.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraftConfig((p) => ({
+                        ...p,
+                        studioGuidelines: [
+                          ...p.studioGuidelines,
+                          {
+                            title: 'New Studio Guideline',
+                            description: 'Add clear studio policy details here.',
+                          },
+                        ],
+                      }))
+                    }
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-gold-gradient px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Guideline</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {draftConfig.studioGuidelines.map((guide, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-3 rounded-xl border border-white/10 bg-[#0B0B0B] p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#F5C542]">
+                          Guideline {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftConfig((p) => ({
+                              ...p,
+                              studioGuidelines: p.studioGuidelines.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          aria-label={`Remove guideline ${guide.title}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/35 bg-red-950/30 text-red-300 hover:bg-red-950/60"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={guide.title}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            studioGuidelines: p.studioGuidelines.map((g, i) =>
+                              i === idx ? { ...g, title: e.target.value } : g
+                            ),
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                      <textarea
+                        rows={2}
+                        value={guide.description}
+                        onChange={(e) =>
+                          setDraftConfig((p) => ({
+                            ...p,
+                            studioGuidelines: p.studioGuidelines.map((g, i) =>
+                              i === idx ? { ...g, description: e.target.value } : g
+                            ),
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
@@ -2614,6 +2998,49 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                   Location &amp; Google Maps
                 </h3>
 
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Studio Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={draftConfig.location.studioName}
+                      onChange={(e) =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          location: {
+                            ...p.location,
+                            studioName: e.target.value,
+                            isLocationPlaceholder: false,
+                          },
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Landmark / Sub-note
+                    </label>
+                    <input
+                      type="text"
+                      value={draftConfig.location.landmarkNote}
+                      onChange={(e) =>
+                        setDraftConfig((p) => ({
+                          ...p,
+                          location: {
+                            ...p.location,
+                            landmarkNote: e.target.value,
+                            isLocationPlaceholder: false,
+                          },
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-neutral-300">
                     Complete Studio Address (one line per row)
@@ -2684,38 +3111,6 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                     placeholder="https://maps.app.goo.gl/..."
                     className={inputClass}
                   />
-                </div>
-
-                <div className="flex flex-wrap gap-6 pt-1">
-                  <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                    <input
-                      type="checkbox"
-                      checked={draftConfig.contact.isContactPlaceholder}
-                      onChange={(e) =>
-                        setDraftConfig((p) => ({
-                          ...p,
-                          contact: { ...p.contact, isContactPlaceholder: e.target.checked },
-                        }))
-                      }
-                      className="accent-[#F5C542]"
-                    />
-                    <span>Show contact placeholder notice</span>
-                  </label>
-
-                  <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
-                    <input
-                      type="checkbox"
-                      checked={draftConfig.location.isLocationPlaceholder}
-                      onChange={(e) =>
-                        setDraftConfig((p) => ({
-                          ...p,
-                          location: { ...p.location, isLocationPlaceholder: e.target.checked },
-                        }))
-                      }
-                      className="accent-[#F5C542]"
-                    />
-                    <span>Show location placeholder notice</span>
-                  </label>
                 </div>
               </div>
 

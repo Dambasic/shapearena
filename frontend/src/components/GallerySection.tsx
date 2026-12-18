@@ -187,11 +187,6 @@ export function GallerySection() {
                     <p className="font-display text-xl font-bold text-white sm:text-2xl">
                       {item.title}
                     </p>
-                    {item.isPlaceholder && (
-                      <p className="mt-1 text-xs font-medium text-[#E5B84B]">
-                        Studio Preview Placeholder • Editable in Admin Panel
-                      </p>
-                    )}
                   </figcaption>
                 </button>
               </figure>

@@ -17,7 +17,7 @@ import {
 } from '../config/siteConfig';
 import { buildApiUrl } from '../lib/apiClient';
 
-const STORAGE_KEY = 'shape_arena_published_config_v3';
+const STORAGE_KEY = 'shape_arena_published_config_v4';
 
 interface PublishResult {
   ok: boolean;
