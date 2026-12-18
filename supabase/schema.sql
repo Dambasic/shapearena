@@ -11,6 +11,11 @@ create table if not exists public.site_configs (
 -- Enable Row Level Security (writes happen server-side via SUPABASE_SERVICE_ROLE_KEY)
 alter table public.site_configs enable row level security;
 
+-- Grant Postgres table privileges to Supabase API roles
+grant usage on schema public to anon, authenticated, service_role;
+grant select on table public.site_configs to anon, authenticated;
+grant all privileges on table public.site_configs to service_role;
+
 drop policy if exists "Public can read site_configs" on public.site_configs;
 create policy "Public can read site_configs"
   on public.site_configs
