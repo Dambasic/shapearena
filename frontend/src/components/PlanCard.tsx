@@ -129,7 +129,11 @@ export function PlanCard({ plan }: PlanCardProps) {
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-whatsapp-btn flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold shadow-[0_8px_24px_rgba(37,211,102,0.28)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+          className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCE38A] ${
+            plan.isFeatured
+              ? 'bg-gold-gradient text-[#0A0A0A] shadow-[0_8px_28px_rgba(245,197,66,0.3)] hover:brightness-105'
+              : 'border border-[#E5B84B]/60 bg-[#0A0A0A] text-[#FCE38A] hover:bg-gold-gradient hover:text-[#0A0A0A]'
+          }`}
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           <span>

@@ -188,9 +188,9 @@ export function FacilitiesSection() {
                     href={enquiryHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-whatsapp-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold shadow-[0_6px_18px_rgba(37,211,102,0.22)] transition-all hover:-translate-y-0.5 sm:text-sm"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#141414]/15 bg-[#FAF7F0] px-4 py-2.5 text-xs font-bold text-[#141414] transition-colors hover:bg-[#141414] hover:text-[#FCE38A] sm:text-sm"
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <MessageCircle className="h-4 w-4 text-[#A47212]" aria-hidden="true" />
                     <span>Enquire About {facility.name}</span>
                   </a>
                 </div>

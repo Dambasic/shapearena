@@ -31,7 +31,7 @@ export function FeaturedInstagramSection() {
           />
 
           <div className="relative z-10 max-w-xl p-6 sm:p-10 lg:p-14">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#A855F7]/50 bg-[#833AB4]/35 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#F3E8FF] backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E9D5FF]/60 bg-[#E9D5FF]/20 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#F5D0FE] backdrop-blur-sm">
               <Instagram className="h-3.5 w-3.5 text-[#E9D5FF]" aria-hidden="true" />
               <span>{config.contact.instagramHandle}</span>
             </span>
@@ -53,7 +53,7 @@ export function FeaturedInstagramSection() {
                 href={config.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-instagram-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-bold shadow-[0_8px_28px_rgba(147,51,234,0.38)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C084FC]"
+                className="bg-instagram-btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-bold shadow-[0_8px_24px_rgba(216,180,254,0.32)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9D5FF]"
               >
                 <Instagram className="h-4 w-4" aria-hidden="true" />
                 <span>Discover Shape Arena on Instagram</span>
