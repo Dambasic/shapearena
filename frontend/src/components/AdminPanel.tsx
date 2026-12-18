@@ -318,10 +318,6 @@ export function AdminPanel({ onExitAdmin }: AdminPanelProps) {
                 </button>
               </div>
               {authError && <p className="mt-1.5 text-xs font-medium text-red-400">{authError}</p>}
-              <p className="mt-2 text-xs text-neutral-400">
-                Default studio passcode: <code className="text-[#FCE38A]">shapearena2026</code>{' '}
-                (changeable inside Admin &gt; Contact &amp; Location).
-              </p>
             </div>
 
             <button
